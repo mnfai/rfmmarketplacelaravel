@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MarketPulse CRM — Masuk</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  html, body, #root { height: 100%; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f7fafa; color: #181c1d; }
+  /* Typography helpers per design system */
+  .ds-display { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .ds-h1      { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .ds-h2      { font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .ds-body-lg { font-size: 16px; font-weight: 400; line-height: 1.5; }
+  .ds-body-md { font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .ds-body-sm { font-size: 12px; font-weight: 400; line-height: 1.5; }
+  .ds-label-md{ font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .ds-label-sm{ font-size: 12px; font-weight: 600; line-height: 1.4; }
+
+  /* Sharp inputs */
+  .ds-input {
+    height: 44px;
+    background: #ffffff;
+    border: 1px solid #bec8c9;
+    border-radius: 2px;
+    padding: 0 12px;
+    font-size: 14px;
+    color: #181c1d;
+    width: 100%;
+    outline: none;
+    transition: border-color 120ms ease;
+  }
+  .ds-input::placeholder { color: #6f797a; }
+  .ds-input:focus { border: 2px solid #004f54; padding: 0 11px; }
+  .ds-input.has-icon { padding-left: 40px; }
+  .ds-input.has-icon:focus { padding-left: 39px; }
+  .ds-input.is-error { border-color: #ba1a1a; }
+  .ds-input.is-error:focus { border: 2px solid #ba1a1a; }
+
+  /* Native checkbox tweaks */
+  .ds-checkbox {
+    appearance: none;
+    width: 18px; height: 18px;
+    border: 1.5px solid #6f797a;
+    border-radius: 2px;
+    background: #ffffff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 120ms, border-color 120ms;
+  }
+  .ds-checkbox:checked {
+    background: #004f54;
+    border-color: #004f54;
+  }
+  .ds-checkbox:checked::after {
+    content: "";
+    width: 10px; height: 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>");
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+
+  /* Spinner */
+  @keyframes ds-spin { to { transform: rotate(360deg); } }
+  .ds-spin { animation: ds-spin 0.8s linear infinite; }
+
+  /* Subtle pattern overlay for decorative panel — kept very low key */
+  .deco-grid {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+
+// --- Tiny Lucide icon wrappers (so we don't depend on lucide-react) ---
+const Icon = ({ name, size = 20, color = "currentColor", strokeWidth = 2, className = "" }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !window.lucide) return;
+    ref.current.innerHTML = "";
+    const svg = window.lucide.createElement(window.lucide.icons[name]);
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.setAttribute("stroke", color);
+    svg.setAttribute("stroke-width", strokeWidth);
+    ref.current.appendChild(svg);
+  }, [name, size, color, strokeWidth]);
+  return <span ref={ref} className={"inline-flex " + className} style={{ width: size, height: size }} />;
+};
+
+function FeatureBullet({ children }) {
+  return (
+    <li className="flex items-center" style={{ color: "#ffffff" }}>
+      <span
+        className="inline-flex items-center justify-center shrink-0"
+        style={{
+          width: 24, height: 24, borderRadius: 9999,
+          background: "#97e6ec",
+        }}
+      >
+        <Icon name="Check" size={14} color="#01696f" strokeWidth={2.5} />
+      </span>
+      <span className="ds-label-md" style={{ marginLeft: 12 }}>{children}</span>
+    </li>
+  );
+}
+
+function LeftPanel() {
+  return (
+    <div
+      className="hidden lg:flex relative overflow-hidden"
+      style={{
+        flex: "1 1 50%",
+        background: "linear-gradient(135deg, #004f54 0%, #01696f 100%)",
+        minHeight: "100vh",
+      }}
+    >
+      <div className="deco-grid absolute inset-0 pointer-events-none" />
+      <div className="relative z-10 m-auto w-full" style={{ maxWidth: 440, padding: "48px 32px" }}>
+        {/* Logo mark */}
+        <div
+          className="flex items-center justify-center"
+          style={{
+            width: 64, height: 64, background: "#ffffff",
+            borderRadius: 4,
+          }}
+        >
+          <span style={{ color: "#004f54", fontWeight: 700, fontSize: 36, lineHeight: 1, letterSpacing: "-0.02em" }}>M</span>
+        </div>
+
+        <h1 className="ds-display" style={{ marginTop: 48, color: "#ffffff" }}>MarketPulse</h1>
+        <p
+          className="ds-body-lg"
+          style={{ marginTop: 8, color: "rgba(255,255,255,0.8)" }}
+        >
+          Kelola pelanggan Shopee &amp; TikTok Shop dalam satu dashboard
+        </p>
+
+        <ul className="flex flex-col" style={{ marginTop: 64, gap: 16 }}>
+          <FeatureBullet>Analisis RFM otomatis</FeatureBullet>
+          <FeatureBullet>Import data Shopee &amp; TikTok</FeatureBullet>
+          <FeatureBullet>Follow up pelanggan lebih mudah</FeatureBullet>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function LoginForm() {
+  // Demo state lets us cycle the three documented states without a real backend.
+  // Default | Error | Loading
+  const [demoState, setDemoState] = useState("default");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
+
+  const isError = demoState === "error";
+  const isLoading = demoState === "loading";
+
+  // Seed an obvious error scenario when error is selected
+  useEffect(() => {
+    if (demoState === "error") {
+      setEmail("fitri.amelia@sinergi.id");
+      setPassword("salahbanget");
+    }
+  }, [demoState]);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (isLoading) return;
+    setDemoState("loading");
+    setTimeout(() => setDemoState("default"), 1600);
+  }
+
+  return (
+    <div
+      className="flex flex-col"
+      style={{
+        flex: "1 1 50%",
+        minHeight: "100vh",
+        background: "#f7fafa",
+      }}
+    >
+      {/* Demo state switcher — small, top-right, doesn't intrude on the design.
+          Acts as a viewing aid for reviewing the three documented states. */}
+      <div className="w-full flex justify-end" style={{ padding: "16px 24px 0 24px" }}>
+        <div
+          role="tablist"
+          aria-label="Demo state"
+          className="inline-flex items-center"
+          style={{
+            background: "#ebeeee",
+            border: "1px solid #bec8c9",
+            borderRadius: 2,
+            padding: 2,
+          }}
+        >
+          {[
+            { id: "default", label: "Default" },
+            { id: "error",   label: "Error" },
+            { id: "loading", label: "Loading" },
+          ].map(({ id, label }) => {
+            const active = demoState === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setDemoState(id)}
+                className="ds-label-sm"
+                style={{
+                  padding: "4px 10px",
+                  borderRadius: 2,
+                  background: active ? "#ffffff" : "transparent",
+                  color: active ? "#004f54" : "#3f4949",
+                  border: active ? "1px solid #bec8c9" : "1px solid transparent",
+                  cursor: "pointer",
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex-1 flex items-center justify-center" style={{ padding: "24px" }}>
+        <div style={{ width: 400, maxWidth: "100%" }}>
+          <h2 className="ds-h1" style={{ color: "#181c1d" }}>Selamat Datang</h2>
+          <p className="ds-body-md" style={{ color: "#3f4949", marginTop: 4 }}>
+            Masuk ke akun Anda untuk melanjutkan
+          </p>
+
+          <form onSubmit={handleSubmit} noValidate style={{ marginTop: 32 }}>
+            <div className="flex flex-col" style={{ gap: 16 }}>
+              {/* Email */}
+              <div>
+                <label htmlFor="email" className="ds-label-md block" style={{ color: "#181c1d", marginBottom: 4 }}>
+                  Email
+                </label>
+                <div className="relative">
+                  <span
+                    className="absolute inset-y-0 left-0 flex items-center pointer-events-none"
+                    style={{ paddingLeft: 12, color: isError ? "#ba1a1a" : "#6f797a" }}
+                  >
+                    <Icon name="Mail" size={18} />
+                  </span>
+                  <input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="nama@perusahaan.com"
+                    className={"ds-input has-icon" + (isError ? " is-error" : "")}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label htmlFor="password" className="ds-label-md block" style={{ color: "#181c1d", marginBottom: 4 }}>
+                  Kata Sandi
+                </label>
+                <div className="relative">
+                  <span
+                    className="absolute inset-y-0 left-0 flex items-center pointer-events-none"
+                    style={{ paddingLeft: 12, color: isError ? "#ba1a1a" : "#6f797a" }}
+                  >
+                    <Icon name="Lock" size={18} />
+                  </span>
+                  <input
+                    id="password"
+                    type="password"
+                    autoComplete="current-password"
+                    className={"ds-input has-icon" + (isError ? " is-error" : "")}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={isLoading}
+                  />
+                </div>
+                {isError && (
+                  <p className="ds-body-sm" style={{ color: "#ba1a1a", marginTop: 8 }}>
+                    Email atau kata sandi salah.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Remember + Forgot */}
+            <div className="flex items-center justify-between" style={{ marginTop: 16 }}>
+              <label className="flex items-center cursor-pointer" style={{ gap: 8 }}>
+                <input
+                  type="checkbox"
+                  className="ds-checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                />
+                <span className="ds-label-md" style={{ color: "#181c1d" }}>Ingat saya</span>
+              </label>
+              <a
+                href="#"
+                className="ds-label-md"
+                style={{ color: "#004f54", textDecoration: "none" }}
+                onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")}
+                onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}
+              >
+                Lupa kata sandi?
+              </a>
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="ds-label-md w-full flex items-center justify-center"
+              style={{
+                marginTop: 24,
+                height: 44,
+                background: "#004f54",
+                color: "#ffffff",
+                borderRadius: 2,
+                border: "none",
+                cursor: isLoading ? "default" : "pointer",
+                opacity: isLoading ? 0.9 : 1,
+                gap: 8,
+                transition: "opacity 120ms, background 120ms",
+              }}
+              onMouseEnter={(e) => { if (!isLoading) e.currentTarget.style.background = "#01696f"; }}
+              onMouseLeave={(e) => { if (!isLoading) e.currentTarget.style.background = "#004f54"; }}
+            >
+              {isLoading && (
+                <span className="ds-spin inline-flex">
+                  <Icon name="Loader2" size={16} color="#ffffff" />
+                </span>
+              )}
+              <span>{isLoading ? "Memproses..." : "Masuk"}</span>
+            </button>
+
+            {/* Footer */}
+            <p
+              className="ds-body-sm text-center"
+              style={{ color: "#3f4949", marginTop: 24 }}
+            >
+              MarketPulse v1.0 · © 2026 Sinergi Group
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div className="flex" style={{ minHeight: "100vh", width: "100%" }}>
+      <LeftPanel />
+      <LoginForm />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

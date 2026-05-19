@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MarketPulse CRM — Analisis Produk</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+  // Silence recharts' internal defaultProps deprecation warnings (XAxis/YAxis).
+  (function () {
+    const origError = console.error;
+    console.error = function (...args) {
+      const msg = typeof args[0] === "string" ? args[0] : "";
+      if (msg.includes("defaultProps will be removed")) return;
+      return origError.apply(console, args);
+    };
+  })();
+</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  html, body, #root { height: 100%; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f7fafa; color: #181c1d; }
+
+  .ds-display    { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .ds-h1         { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .ds-h2         { font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .ds-body-lg    { font-size: 16px; font-weight: 400; line-height: 1.5; }
+  .ds-body-md    { font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .ds-body-sm    { font-size: 12px; font-weight: 400; line-height: 1.5; }
+  .ds-label-md   { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .ds-label-sm   { font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; }
+
+  .ds-card { background: #ffffff; border: 1px solid #bec8c9; border-radius: 2px; }
+
+  .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+  .top-search {
+    height: 40px; background: #ebeeee; border: 0; border-radius: 2px;
+    padding: 0 12px 0 40px; font-size: 14px; color: #181c1d; width: 100%; outline: none;
+  }
+  .top-search::placeholder { color: #6f797a; }
+  .top-search:focus { box-shadow: inset 0 0 0 2px #004f54; background: #ffffff; }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 2px; color: #3f4949; cursor: pointer; transition: background 120ms;
+  }
+  .icon-btn:hover { background: #f1f4f4; }
+
+  /* Sidebar nav */
+  .nav-item {
+    height: 48px; display: flex; align-items: center; gap: 12px;
+    padding: 0 16px; color: #181c1d; font-size: 14px; font-weight: 500;
+    cursor: pointer; border-left: 4px solid transparent; padding-left: 12px;
+    transition: background 120ms;
+  }
+  .nav-item:hover { background: #f1f4f4; }
+  .nav-item.active { background: #f1f4f4; color: #01696f; border-left-color: #01696f; }
+
+  /* Platform badges */
+  .platform-badge {
+    width: 24px; height: 24px; border-radius: 2px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #ffffff; font-weight: 700; font-size: 13px; line-height: 1;
+  }
+  .platform-badge.shopee { background: #EE4D2D; }
+  .platform-badge.tiktok { background: #000000; }
+  .platform-badge.sm { width: 18px; height: 18px; font-size: 11px; }
+
+  /* Date pill */
+  .date-pill {
+    height: 32px; padding: 0 14px;
+    border: 1px solid #bec8c9; background: #ffffff;
+    color: #181c1d; font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+    border-radius: 2px; cursor: pointer; transition: background 120ms;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .date-pill:hover { background: #f1f4f4; }
+  .date-pill.active { background: #004f54; border-color: #004f54; color: #ffffff; }
+
+  /* Custom range chip when "Custom" active */
+  .date-range {
+    height: 32px; padding: 0 12px;
+    border: 1px solid #bec8c9; background: #ffffff; color: #181c1d;
+    font-size: 13px; border-radius: 2px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+
+  /* Sharp dropdown */
+  .ds-select {
+    height: 32px; background: #ffffff;
+    border: 1px solid #bec8c9; border-radius: 2px;
+    padding: 0 32px 0 12px;
+    font-size: 13px; font-weight: 500; color: #181c1d;
+    appearance: none; -webkit-appearance: none; background-image: none;
+    cursor: pointer; outline: none;
+  }
+  .ds-select:focus { border-color: #004f54; box-shadow: inset 0 0 0 1px #004f54; }
+
+  /* Table */
+  .ds-table { width: 100%; border-collapse: collapse; }
+  .ds-table thead th {
+    height: 40px; background: #f1f4f4;
+    text-align: left; padding: 0 16px;
+    color: #3f4949; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  }
+  .ds-table tbody td {
+    height: 52px; padding: 0 16px;
+    font-size: 14px; color: #181c1d;
+    border-bottom: 1px solid #bec8c9; vertical-align: middle;
+  }
+  .ds-table tbody tr:last-child td { border-bottom: 0; }
+  .ds-table tbody tr { transition: background 80ms; }
+  .ds-table tbody tr:hover td { background: #f1f4f4; }
+
+  /* Tooltip */
+  .info-tip { position: relative; display: inline-flex; }
+  .info-tip .tip-body {
+    position: absolute; top: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%);
+    background: #2d3131; color: #ffffff;
+    padding: 8px 10px; border-radius: 2px;
+    font-size: 12px; line-height: 1.4; width: 240px;
+    z-index: 5; opacity: 0; pointer-events: none;
+    transition: opacity 120ms;
+  }
+  .info-tip:hover .tip-body { opacity: 1; }
+
+  /* recharts text */
+  .recharts-cartesian-axis-tick text {
+    font-family: 'Inter', system-ui, sans-serif; font-size: 12px; fill: #3f4949;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useEffect, useRef, useState, useMemo } = React;
+const {
+  ResponsiveContainer,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+} = Recharts;
+
+// ── Lucide wrapper ───────────────────────────────────────────────────────
+const Icon = ({ name, size = 20, color = "currentColor", strokeWidth = 2, className = "" }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !window.lucide || !window.lucide.icons[name]) return;
+    ref.current.innerHTML = "";
+    const svg = window.lucide.createElement(window.lucide.icons[name]);
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.setAttribute("stroke", color);
+    svg.setAttribute("stroke-width", strokeWidth);
+    ref.current.appendChild(svg);
+  }, [name, size, color, strokeWidth]);
+  return <span ref={ref} className={"inline-flex shrink-0 " + className} style={{ width: size, height: size, color }} />;
+};
+
+// ── Sidebar ──────────────────────────────────────────────────────────────
+function Sidebar({ active = "Analisis Produk" }) {
+  const items = [
+    { id: "Dashboard",       label: "Dashboard",       icon: "LayoutDashboard", href: "Dashboard.html" },
+    { id: "Pelanggan",       label: "Pelanggan",       icon: "Users",           href: "Pelanggan.html" },
+    { id: "Analisis Produk", label: "Analisis Produk", icon: "BarChart2",       href: "AnalisisProduk.html" },
+    { id: "Import",          label: "Import",          icon: "Upload",          href: "Import.html" },
+    { id: "Follow-Up",       label: "Follow-Up",       icon: "MessageCircle",   href: "FollowUp.html" },
+    { id: "Pengaturan",      label: "Pengaturan",      icon: "Settings",        href: "Pengaturan.html" },
+  ];
+  return (
+    <aside
+      className="fixed top-0 left-0 h-screen flex flex-col"
+      style={{ width: 256, background: "#ffffff", borderRight: "1px solid #bec8c9", zIndex: 20 }}
+    >
+      <div
+        className="flex items-center"
+        style={{ gap: 12, padding: "0 16px", borderBottom: "1px solid #bec8c9", height: 64 }}
+      >
+        <div
+          className="flex items-center justify-center shrink-0"
+          style={{ width: 40, height: 40, background: "#004f54", borderRadius: 4 }}
+        >
+          <span style={{ color: "#ffffff", fontWeight: 700, fontSize: 22, lineHeight: 1, letterSpacing: "-0.02em" }}>M</span>
+        </div>
+        <div className="flex flex-col" style={{ lineHeight: 1.15 }}>
+          <span className="ds-h2" style={{ color: "#181c1d" }}>MarketPulse</span>
+          <span className="ds-body-sm" style={{ color: "#3f4949" }}>CRM Management</span>
+        </div>
+      </div>
+
+      <nav className="flex flex-col" style={{ paddingTop: 8 }}>
+        {items.map((it) => {
+          const isActive = it.id === active;
+          return (
+            <a
+              key={it.id}
+              href={it.href}
+              className={"nav-item" + (isActive ? " active" : "")}
+              style={{ textDecoration: "none" }}
+            >
+              <Icon name={it.icon} size={20} color={isActive ? "#01696f" : "#3f4949"} />
+              <span>{it.label}</span>
+            </a>
+          );
+        })}
+      </nav>
+
+      <div style={{ flex: 1 }} />
+
+      <div style={{ padding: 16, borderTop: "1px solid #bec8c9" }}>
+        <p className="ds-body-sm" style={{ color: "#3f4949" }}>v1.0 · Sinergi Group</p>
+      </div>
+    </aside>
+  );
+}
+
+// ── Top header ───────────────────────────────────────────────────────────
+function TopHeader() {
+  return (
+    <header
+      className="fixed top-0 flex items-center"
+      style={{
+        left: 256, right: 0, height: 64,
+        background: "#ffffff",
+        borderBottom: "1px solid #bec8c9",
+        padding: "0 24px",
+        zIndex: 10,
+        gap: 16,
+      }}
+    >
+      <div className="relative" style={{ width: 320 }}>
+        <span
+          className="absolute inset-y-0 left-0 flex items-center pointer-events-none"
+          style={{ paddingLeft: 12, color: "#6f797a" }}
+        >
+          <Icon name="Search" size={18} />
+        </span>
+        <input type="text" placeholder="Cari pelanggan, pesanan..." className="top-search" />
+      </div>
+      <div style={{ flex: 1 }} />
+      <button className="icon-btn" aria-label="Notifikasi" style={{ position: "relative" }}>
+        <Icon name="Bell" size={20} />
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute", top: 8, right: 8,
+            width: 8, height: 8, borderRadius: 12,
+            background: "#ba1a1a", boxShadow: "0 0 0 2px #ffffff",
+          }}
+        />
+      </button>
+      <button className="icon-btn" aria-label="Pengaturan"><Icon name="Settings" size={20} /></button>
+      <button className="icon-btn" aria-label="Bantuan"><Icon name="HelpCircle" size={20} /></button>
+      <div
+        className="flex items-center justify-center"
+        style={{ width: 40, height: 40, borderRadius: 12, background: "#97e6ec", color: "#01696f", fontWeight: 600, fontSize: 14, marginLeft: 4 }}
+        title="Fitri Amelia"
+      >FA</div>
+    </header>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// Product data
+// ────────────────────────────────────────────────────────────────────────
+const PRODUCT_COLOR = {
+  "Serum 30ml":    "#004f54",
+  "Cream 50g":     "#6e3815",
+  "Series Set":    "#7c3aed",
+  "Essence 50ml":  "#0891b2",
+  "Toner 100ml":   "#d97706",
+  "Sunscreen 30ml":"#be185d",
+};
+
+const PRODUCT_NAMES = {
+  "Serum 30ml":     "Amura Ginseng PDRN Serum 30ml",
+  "Cream 50g":      "Amura Ginseng PDRN Cream 50g",
+  "Series Set":     "Amura Ginseng PDRN Series Set",
+  "Essence 50ml":   "Reglow Rice PDRN Essence 50ml",
+  "Toner 100ml":    "Reglow Rice PDRN Toner 100ml",
+  "Sunscreen 30ml": "Reglow Rice PDRN Sunscreen 30ml",
+};
+
+const SERIES = {
+  "Serum 30ml":     [142, 168, 155, 187, 63],
+  "Cream 50g":      [89, 94, 101, 88, 31],
+  "Series Set":     [45, 52, 61, 78, 28],
+  "Essence 50ml":   [112, 98, 134, 121, 44],
+  "Toner 100ml":    [67, 71, 58, 63, 22],
+  "Sunscreen 30ml": [34, 29, 31, 27, 9],
+};
+
+const WEEK_LABELS = ["W1 Mei", "W2 Mei", "W3 Mei", "W4 Mei", "W1 Jun"];
+
+// Pivot SERIES into a row-per-week shape for recharts
+const chartData = WEEK_LABELS.map((week, i) => {
+  const row = { week };
+  for (const key of Object.keys(SERIES)) row[key] = SERIES[key][i];
+  return row;
+});
+
+// ── Date filter ──────────────────────────────────────────────────────────
+function DateFilter({ value, onChange }) {
+  return (
+    <div className="flex items-center" style={{ gap: 8 }}>
+      <button className={"date-pill" + (value === "14" ? " active" : "")} onClick={() => onChange("14")}>14 Hari</button>
+      <button className={"date-pill" + (value === "30" ? " active" : "")} onClick={() => onChange("30")}>30 Hari</button>
+      <button className={"date-pill" + (value === "custom" ? " active" : "")} onClick={() => onChange("custom")}>Custom</button>
+      {value === "custom" && (
+        <span className="date-range">
+          <Icon name="Calendar" size={14} color="#3f4949" />
+          <span>01 Mei — 18 Mei 2026</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+// ── Platform dropdown ────────────────────────────────────────────────────
+function PlatformDropdown({ value, onChange, width = 140 }) {
+  return (
+    <div className="relative" style={{ width }}>
+      <select className="ds-select" style={{ width: "100%" }} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="all">Semua Platform</option>
+        <option value="shopee">Shopee</option>
+        <option value="tiktok">TikTok</option>
+      </select>
+      <span className="absolute pointer-events-none" style={{ right: 10, top: "50%", transform: "translateY(-50%)", color: "#3f4949" }}>
+        <Icon name="ChevronDown" size={14} />
+      </span>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// SECTION 1 — Tren Produk
+// ────────────────────────────────────────────────────────────────────────
+function TruncatedLegend({ payload }) {
+  // recharts passes legend items via payload
+  if (!payload) return null;
+  return (
+    <div className="flex flex-wrap" style={{ gap: "10px 18px", paddingTop: 12, paddingLeft: 12 }}>
+      {payload.map((p) => {
+        const longName = PRODUCT_NAMES[p.value] || p.value;
+        return (
+          <div key={p.value} className="flex items-center" style={{ gap: 8 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 12, background: p.color }} />
+            <span className="ds-body-sm" style={{ color: "#3f4949" }}>{longName}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TrendCard({ platform, setPlatform }) {
+  return (
+    <div className="ds-card" style={{ padding: 20 }}>
+      <div className="flex items-center justify-between">
+        <h2 className="ds-h2" style={{ color: "#181c1d" }}>Tren Produk</h2>
+        <PlatformDropdown value={platform} onChange={setPlatform} />
+      </div>
+
+      <div style={{ width: "100%", height: 260, marginTop: 16 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={chartData} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+            <CartesianGrid stroke="#bec8c9" strokeOpacity={0.4} vertical={false} />
+            <XAxis
+              dataKey="week"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "#3f4949", fontSize: 12 }}
+              dy={6}
+            />
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "#3f4949", fontSize: 12 }}
+              domain={[0, 200]}
+              ticks={[0, 50, 100, 150, 200]}
+              width={36}
+            />
+            <Tooltip
+              cursor={{ stroke: "#bec8c9", strokeWidth: 1 }}
+              contentStyle={{
+                background: "#ffffff",
+                border: "1px solid #bec8c9",
+                borderRadius: 2,
+                fontSize: 12,
+                padding: "8px 10px",
+              }}
+              labelStyle={{ color: "#3f4949", fontWeight: 500, marginBottom: 4 }}
+              formatter={(v, name) => [`${v} unit`, PRODUCT_NAMES[name] || name]}
+            />
+            {Object.keys(SERIES).map((key) => (
+              <Line
+                key={key}
+                type="monotone"
+                dataKey={key}
+                stroke={PRODUCT_COLOR[key]}
+                strokeWidth={2}
+                dot={{ r: 3, fill: PRODUCT_COLOR[key], stroke: "#ffffff", strokeWidth: 1.5 }}
+                activeDot={{ r: 5, fill: PRODUCT_COLOR[key], stroke: "#ffffff", strokeWidth: 2 }}
+                isAnimationActive={false}
+              />
+            ))}
+            <Legend
+              verticalAlign="bottom"
+              align="left"
+              content={<TruncatedLegend />}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// SECTION 2 — Top Produk
+// ────────────────────────────────────────────────────────────────────────
+const TOP_PRODUK = [
+  { rank: 1, key: "Serum 30ml",     sold: 715, revenue: "Rp 214.500.000", avg: 2.4, trend: 12,  trendSeries: [142, 168, 155, 187] },
+  { rank: 2, key: "Essence 50ml",   sold: 509, revenue: "Rp 127.250.000", avg: 1.8, trend: -5,  trendSeries: [112, 98, 134, 121] },
+  { rank: 3, key: "Cream 50g",      sold: 403, revenue: "Rp 141.050.000", avg: 2.1, trend: 3,   trendSeries: [89, 94, 101, 88] },
+  { rank: 4, key: "Toner 100ml",    sold: 281, revenue: "Rp 56.200.000",  avg: 1.5, trend: -8,  trendSeries: [67, 71, 58, 63] },
+  { rank: 5, key: "Series Set",     sold: 214, revenue: "Rp 171.200.000", avg: 3.1, trend: 24,  trendSeries: [45, 52, 61, 78] },
+  { rank: 6, key: "Sunscreen 30ml", sold: 130, revenue: "Rp 26.000.000",  avg: 1.2, trend: -14, trendSeries: [34, 29, 31, 27] },
+];
+
+function Medal({ rank }) {
+  const colors = { 1: "#f59e0b", 2: "#9ca3af", 3: "#b45309" };
+  const fill = colors[rank];
+  return (
+    <span className="flex items-center justify-center" style={{ width: 28, height: 28 }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="14" r="7" fill={fill} stroke="#ffffff" strokeWidth="1.5" />
+        <path d="M7 4 L10 11 L12 9 L14 11 L17 4" stroke={fill} strokeWidth="1.8" fill="none" strokeLinejoin="round" />
+        <text x="12" y="17" textAnchor="middle" fontSize="9" fontWeight="700" fill="#ffffff" fontFamily="Inter,sans-serif">{rank}</text>
+      </svg>
+    </span>
+  );
+}
+
+function Sparkline({ data, up }) {
+  const w = 60, h = 24, pad = 2;
+  const min = Math.min(...data), max = Math.max(...data);
+  const span = max - min || 1;
+  const stepX = (w - pad * 2) / (data.length - 1);
+  const points = data.map((v, i) => {
+    const x = pad + i * stepX;
+    const y = pad + (1 - (v - min) / span) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  const stroke = up ? "#05b169" : "#cf202f";
+  const lastPt = points.split(" ").slice(-1)[0].split(",");
+  return (
+    <svg width={w} height={h} aria-hidden="true">
+      <polyline points={points} fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={lastPt[0]} cy={lastPt[1]} r="2" fill={stroke} />
+    </svg>
+  );
+}
+
+function PlatformPair() {
+  return (
+    <span className="flex items-center" style={{ gap: 4 }}>
+      <span className="platform-badge shopee sm">S</span>
+      <span className="platform-badge tiktok sm">T</span>
+    </span>
+  );
+}
+
+function TopProdukCard({ platform, setPlatform }) {
+  return (
+    <div className="ds-card" style={{ padding: 0 }}>
+      <div
+        className="flex items-start justify-between"
+        style={{ padding: "20px 20px 16px 20px" }}
+      >
+        <div>
+          <h2 className="ds-h2" style={{ color: "#181c1d" }}>Top Produk</h2>
+          <p className="ds-body-sm" style={{ color: "#3f4949", marginTop: 2 }}>berdasarkan periode yang dipilih</p>
+        </div>
+        <PlatformDropdown value={platform} onChange={setPlatform} />
+      </div>
+
+      <table className="ds-table">
+        <thead>
+          <tr>
+            <th style={{ width: 64 }}>Rank</th>
+            <th>Produk</th>
+            <th style={{ width: 110 }}>Platform</th>
+            <th style={{ textAlign: "right", width: 140 }}>Total Terjual</th>
+            <th style={{ textAlign: "right", width: 180 }}>Total Pendapatan</th>
+            <th style={{ textAlign: "right", width: 140 }}>Avg per Pembeli</th>
+            <th style={{ textAlign: "right", width: 130 }}>Trend</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TOP_PRODUK.map((row) => {
+            const up = row.trend >= 0;
+            return (
+              <tr key={row.rank}>
+                <td>
+                  {row.rank <= 3 ? <Medal rank={row.rank} /> : (
+                    <span style={{ color: "#3f4949", fontWeight: 500 }}>{row.rank}</span>
+                  )}
+                </td>
+                <td>
+                  <span style={{ color: "#181c1d", fontWeight: 500 }}>{PRODUCT_NAMES[row.key]}</span>
+                </td>
+                <td><PlatformPair /></td>
+                <td style={{ textAlign: "right" }}>
+                  <span className="mono" style={{ color: "#181c1d", fontWeight: 500 }}>{row.sold}</span>
+                  <span className="ds-body-sm" style={{ color: "#3f4949", marginLeft: 4 }}>unit</span>
+                </td>
+                <td style={{ textAlign: "right" }}>
+                  <span className="mono" style={{ color: "#01696f", fontWeight: 600 }}>{row.revenue}</span>
+                </td>
+                <td style={{ textAlign: "right" }}>
+                  <span className="mono" style={{ color: "#181c1d", fontWeight: 500 }}>{row.avg.toFixed(1)}</span>
+                  <span className="ds-body-sm" style={{ color: "#3f4949", marginLeft: 4 }}>unit</span>
+                </td>
+                <td>
+                  <div className="flex items-center justify-end" style={{ gap: 8 }}>
+                    <Sparkline data={row.trendSeries} up={up} />
+                    <span className="ds-body-sm mono" style={{ color: up ? "#05b169" : "#cf202f", fontWeight: 600 }}>
+                      {up ? "+" : ""}{row.trend}%
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// SECTION 3 — Fast & Slow Moving
+// ────────────────────────────────────────────────────────────────────────
+const FAST = [
+  { rank: 1, key: "Series Set",  avg: 3.1, pct: 100 },
+  { rank: 2, key: "Serum 30ml",  avg: 2.4, pct: 77  },
+  { rank: 3, key: "Cream 50g",   avg: 2.1, pct: 68  },
+];
+const SLOW = [
+  { rank: 1, key: "Sunscreen 30ml", avg: 1.2, pct: 100, warn: false },
+  { rank: 2, key: "Toner 100ml",    avg: 1.5, pct: 80,  warn: true  },
+];
+
+function MoverRow({ row, color, trackBg, last }) {
+  return (
+    <div
+      className="flex items-center"
+      style={{
+        height: 64,
+        padding: "0 16px",
+        borderBottom: last ? "0" : "1px solid #bec8c9",
+        gap: 16,
+      }}
+    >
+      {/* Rank + name */}
+      <div className="flex items-center" style={{ gap: 12, flex: 1, minWidth: 0 }}>
+        <span className="ds-label-sm" style={{ color: "#3f4949", width: 16, textAlign: "right" }}>{row.rank}</span>
+        <div className="flex flex-col" style={{ minWidth: 0, lineHeight: 1.25 }}>
+          <span className="ds-body-md" style={{ color: "#181c1d", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {PRODUCT_NAMES[row.key]}
+          </span>
+          <span style={{ marginTop: 4 }}><PlatformPair /></span>
+        </div>
+      </div>
+
+      {/* Avg number */}
+      <div className="flex items-baseline shrink-0" style={{ gap: 4, width: 96, justifyContent: "flex-end" }}>
+        <span className="mono" style={{ color, fontSize: 24, fontWeight: 600, letterSpacing: "-0.01em" }}>
+          {row.avg.toFixed(1)}
+        </span>
+        <span className="ds-body-sm" style={{ color: "#3f4949" }}>unit</span>
+        {row.warn && (
+          <span
+            className="flex items-center justify-center shrink-0"
+            style={{ width: 16, height: 16, borderRadius: 12, background: "#fef3c7", color: "#92400e", fontSize: 11, fontWeight: 700, marginLeft: 4 }}
+            title="Mendekati batas slow moving"
+          >!</span>
+        )}
+      </div>
+
+      {/* Bar */}
+      <div className="shrink-0" style={{ width: 80 }}>
+        <div style={{ width: "100%", height: 4, background: trackBg, borderRadius: 2 }}>
+          <div style={{ width: `${row.pct}%`, height: "100%", background: color, borderRadius: 2 }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FastMovingCard() {
+  return (
+    <div className="ds-card flex flex-col" style={{ padding: 0 }}>
+      <div style={{ padding: "20px 20px 16px 20px" }}>
+        <div className="flex items-center" style={{ gap: 8 }}>
+          <Icon name="TrendingUp" size={18} color="#05b169" />
+          <h2 className="ds-h2" style={{ color: "#05b169" }}>Fast Moving</h2>
+          <span className="ds-body-sm" style={{ color: "#3f4949" }}>3 produk</span>
+          <span className="info-tip" style={{ marginLeft: "auto", color: "#6f797a" }}>
+            <Icon name="Info" size={14} />
+            <span className="tip-body">
+              Fast Moving = Avg per Pembeli ≥ 2.0 unit.
+              Slow Moving = &lt; 1.5 unit. Benchmark dihitung per periode.
+            </span>
+          </span>
+        </div>
+        <p className="ds-body-sm" style={{ color: "#3f4949", marginTop: 4 }}>
+          Rata-rata pembelian ≥ 2.0 unit per pelanggan
+        </p>
+      </div>
+
+      <div>
+        {FAST.map((row, i) => (
+          <MoverRow
+            key={row.key}
+            row={row}
+            color="#01696f"
+            trackBg="#e6e9e9"
+            last={i === FAST.length - 1}
+          />
+        ))}
+      </div>
+
+      <div style={{ flex: 1 }} />
+
+      <div
+        className="flex items-center justify-center"
+        style={{ height: 40, background: "#f1f4f4", borderTop: "1px solid #bec8c9" }}
+      >
+        <span className="ds-body-sm" style={{ color: "#3f4949" }}>
+          Rekomendasikan produk ini untuk repurchase di D+35
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function SlowMovingCard() {
+  return (
+    <div className="ds-card flex flex-col" style={{ padding: 0 }}>
+      <div style={{ padding: "20px 20px 16px 20px" }}>
+        <div className="flex items-center" style={{ gap: 8 }}>
+          <Icon name="TrendingDown" size={18} color="#cf202f" />
+          <h2 className="ds-h2" style={{ color: "#cf202f" }}>Slow Moving</h2>
+          <span className="ds-body-sm" style={{ color: "#3f4949" }}>2 produk</span>
+        </div>
+        <p className="ds-body-sm" style={{ color: "#3f4949", marginTop: 4 }}>
+          Rata-rata pembelian &lt; 1.5 unit per pelanggan
+        </p>
+      </div>
+
+      <div>
+        {SLOW.map((row, i) => (
+          <MoverRow
+            key={row.key}
+            row={row}
+            color="#cf202f"
+            trackBg="#ffdad6"
+            last={i === SLOW.length - 1}
+          />
+        ))}
+      </div>
+
+      <div style={{ flex: 1 }} />
+
+      <div
+        className="flex items-center justify-center"
+        style={{ height: 40, background: "#f1f4f4", borderTop: "1px solid #bec8c9" }}
+      >
+        <span className="ds-body-sm" style={{ color: "#3f4949" }}>
+          Pertimbangkan bundle atau promo untuk tingkatkan attach rate
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ── Page header ──────────────────────────────────────────────────────────
+function PageHeader({ dateValue, setDateValue }) {
+  return (
+    <div className="flex items-start justify-between" style={{ gap: 16 }}>
+      <div>
+        <h1 className="ds-h1" style={{ color: "#181c1d" }}>Analisis Produk</h1>
+        <p className="ds-body-md" style={{ color: "#3f4949", marginTop: 4 }}>
+          Performa produk Amura &amp; Reglow dalam periode terpilih
+        </p>
+      </div>
+      <DateFilter value={dateValue} onChange={setDateValue} />
+    </div>
+  );
+}
+
+// ── App ──────────────────────────────────────────────────────────────────
+function App() {
+  const [dateValue, setDateValue] = useState("30");
+  const [trendPlatform, setTrendPlatform] = useState("all");
+  const [topPlatform,   setTopPlatform]   = useState("all");
+
+  return (
+    <div>
+      <Sidebar active="Analisis Produk" />
+      <TopHeader />
+      <main style={{ marginLeft: 256, paddingTop: 64 }}>
+        <div style={{ padding: 24 }}>
+          <PageHeader dateValue={dateValue} setDateValue={setDateValue} />
+
+          <div className="flex flex-col" style={{ gap: 24, marginTop: 24 }}>
+            <TrendCard platform={trendPlatform} setPlatform={setTrendPlatform} />
+            <TopProdukCard platform={topPlatform} setPlatform={setTopPlatform} />
+            <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <FastMovingCard />
+              <SlowMovingCard />
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

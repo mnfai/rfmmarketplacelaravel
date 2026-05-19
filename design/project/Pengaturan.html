@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MarketPulse CRM — Pengaturan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  html, body, #root { height: 100%; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f7fafa; color: #181c1d; }
+
+  .ds-h1         { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .ds-h2         { font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .ds-body-md    { font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .ds-body-sm    { font-size: 12px; font-weight: 400; line-height: 1.5; }
+  .ds-label-md   { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .ds-label-sm   { font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; }
+
+  .ds-card { background: #ffffff; border: 1px solid #bec8c9; border-radius: 2px; }
+
+  .top-search {
+    height: 40px; background: #ebeeee; border: 0; border-radius: 2px;
+    padding: 0 12px 0 40px; font-size: 14px; color: #181c1d; width: 100%; outline: none;
+  }
+  .top-search::placeholder { color: #6f797a; }
+  .top-search:focus { box-shadow: inset 0 0 0 2px #004f54; background: #ffffff; }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 2px; color: #3f4949; cursor: pointer; transition: background 120ms;
+  }
+  .icon-btn:hover { background: #f1f4f4; }
+
+  .nav-item {
+    height: 48px; display: flex; align-items: center; gap: 12px;
+    padding: 0 16px; color: #181c1d; font-size: 14px; font-weight: 500;
+    cursor: pointer; border-left: 4px solid transparent; padding-left: 12px;
+    transition: background 120ms;
+  }
+  .nav-item:hover { background: #f1f4f4; }
+  .nav-item.active { background: #f1f4f4; color: #01696f; border-left-color: #01696f; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid #bec8c9;
+    margin-top: 16px;
+  }
+  .tab {
+    height: 44px;
+    padding: 0 16px;
+    display: inline-flex; align-items: center;
+    font-size: 14px; font-weight: 500;
+    color: #3f4949;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: background 120ms;
+  }
+  .tab:hover:not(.active) { background: #f1f4f4; }
+  .tab.active {
+    color: #004f54;
+    border-bottom-color: #01696f;
+  }
+
+  /* Role pills */
+  .role-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 10px; border-radius: 2px;
+    font-size: 12px; font-weight: 600; line-height: 1;
+    letter-spacing: 0.02em; white-space: nowrap;
+  }
+  .role-admin { background: #e6d4f5; color: #4a1a7a; }
+  .role-staff { background: #d6e0f4; color: #1a3a7a; }
+
+  /* Buttons */
+  .ds-btn-primary {
+    height: 36px; padding: 0 16px;
+    background: #004f54; color: #ffffff;
+    font-size: 14px; font-weight: 500;
+    border: 0; border-radius: 2px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background 120ms;
+  }
+  .ds-btn-primary:hover { background: #01696f; }
+
+  .ds-btn-secondary {
+    height: 36px; padding: 0 16px;
+    background: #ffffff; color: #181c1d;
+    font-size: 14px; font-weight: 500;
+    border: 1px solid #bec8c9; border-radius: 2px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background 120ms, border-color 120ms;
+  }
+  .ds-btn-secondary:hover { background: #f1f4f4; border-color: #6f797a; }
+
+  /* Avatar */
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 12px;
+    background: #97e6ec;
+    color: #01696f;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* Table */
+  .ds-table { width: 100%; border-collapse: collapse; }
+  .ds-table thead th {
+    height: 44px; background: #f1f4f4; text-align: left;
+    padding: 0 16px; color: #3f4949;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; white-space: nowrap; user-select: none;
+  }
+  .ds-table tbody td {
+    height: 64px; padding: 0 16px;
+    font-size: 14px; color: #181c1d;
+    border-bottom: 1px solid #bec8c9;
+    vertical-align: middle;
+  }
+  .ds-table tbody tr:last-child td { border-bottom: 0; }
+  .ds-table tbody tr { transition: background 80ms; }
+  .ds-table tbody tr:hover td { background: #f1f4f4; }
+  .ds-table tbody tr.is-menu-open td { background: #f1f4f4; }
+
+  /* Kebab */
+  .kebab-btn {
+    width: 28px; height: 28px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 0; border-radius: 2px;
+    color: #3f4949; cursor: pointer;
+    transition: background 120ms;
+  }
+  .kebab-btn:hover, .kebab-btn.is-open { background: #ebeeee; }
+
+  /* Kebab menu */
+  .kebab-menu {
+    position: absolute;
+    z-index: 30;
+    width: 200px;
+    background: #ffffff;
+    border: 1px solid #bec8c9;
+    border-radius: 2px;
+    box-shadow: 0 4px 16px rgba(24,28,29,0.10);
+    padding: 4px 0;
+  }
+  .kebab-row {
+    height: 36px; padding: 0 12px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px; color: #181c1d;
+    cursor: pointer;
+  }
+  .kebab-row:hover { background: #f1f4f4; }
+  .kebab-row.danger { color: #ba1a1a; }
+  .kebab-row.danger:hover { background: #fff5f4; }
+  .kebab-divider {
+    height: 1px; background: #bec8c9; margin: 4px 0;
+  }
+
+  /* Modal panel */
+  .modal-shell {
+    background: #ffffff;
+    border-radius: 2px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    overflow: hidden;
+  }
+  .modal-header {
+    height: 56px;
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #bec8c9;
+  }
+  .modal-body { padding: 24px; }
+  .modal-footer {
+    height: 64px;
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid #bec8c9;
+  }
+
+  /* Modal inputs */
+  .form-label {
+    display: block;
+    font-size: 14px; font-weight: 500;
+    color: #181c1d;
+    margin-bottom: 4px;
+  }
+  .form-input {
+    width: 100%;
+    height: 44px;
+    background: #ffffff;
+    border: 1px solid #bec8c9;
+    border-radius: 2px;
+    padding: 0 12px;
+    font-size: 14px; color: #181c1d;
+    outline: none;
+    transition: border-color 120ms;
+  }
+  .form-input::placeholder { color: #6f797a; }
+  .form-input:focus { border: 2px solid #004f54; padding: 0 11px; }
+  .form-input.with-icon { padding-right: 44px; }
+  .form-input.with-icon:focus { padding-right: 43px; }
+
+  .form-select {
+    width: 100%; height: 44px;
+    background: #ffffff; border: 1px solid #bec8c9;
+    border-radius: 2px; padding: 0 36px 0 12px;
+    font-size: 14px; font-weight: 400; color: #181c1d;
+    appearance: none; -webkit-appearance: none;
+    cursor: pointer; outline: none;
+  }
+  .form-select:focus { border: 2px solid #004f54; padding-left: 11px; }
+
+  .eye-toggle {
+    position: absolute;
+    top: 0; right: 0;
+    width: 44px; height: 44px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 0;
+    color: #3f4949; cursor: pointer;
+  }
+  .eye-toggle:hover { color: #181c1d; }
+
+  /* Alert box */
+  .alert-box {
+    background: #f1f4f4;
+    border: 1px solid #bec8c9;
+    border-radius: 2px;
+    padding: 12px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+
+  /* Annotation pieces */
+  .design-callout {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 8px;
+    background: #fff5e6;
+    border: 1px solid #f0c98a;
+    border-radius: 2px;
+    color: #6e3815;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .design-arrow {
+    color: #8b4f2a;
+    flex-shrink: 0;
+  }
+  .modal-annotation {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+    color: #6e3815;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useEffect, useRef, useState } = React;
+
+const Icon = ({ name, size = 20, color = "currentColor", strokeWidth = 2, className = "" }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !window.lucide || !window.lucide.icons[name]) return;
+    ref.current.innerHTML = "";
+    const svg = window.lucide.createElement(window.lucide.icons[name]);
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.setAttribute("stroke", color);
+    svg.setAttribute("stroke-width", strokeWidth);
+    ref.current.appendChild(svg);
+  }, [name, size, color, strokeWidth]);
+  return <span ref={ref} className={"inline-flex shrink-0 " + className} style={{ width: size, height: size, color }} />;
+};
+
+// ── Sidebar ──────────────────────────────────────────────────────────────
+function Sidebar({ active = "Pengaturan" }) {
+  const items = [
+    { id: "Dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+    { id: "Pelanggan", label: "Pelanggan", icon: "Users" },
+    { id: "Analisis Produk", label: "Analisis Produk", icon: "BarChart2" },
+    { id: "Import",    label: "Import",    icon: "Upload" },
+    { id: "Follow-Up", label: "Follow-Up", icon: "MessageCircle" },
+    { id: "Pengaturan",label: "Pengaturan",icon: "Settings" },
+  ];
+  return (
+    <aside
+      className="fixed top-0 left-0 h-screen flex flex-col"
+      style={{ width: 256, background: "#ffffff", borderRight: "1px solid #bec8c9", zIndex: 20 }}
+    >
+      <div
+        className="flex items-center"
+        style={{ gap: 12, padding: "0 16px", borderBottom: "1px solid #bec8c9", height: 64 }}
+      >
+        <div
+          className="flex items-center justify-center shrink-0"
+          style={{ width: 40, height: 40, background: "#004f54", borderRadius: 4 }}
+        >
+          <span style={{ color: "#ffffff", fontWeight: 700, fontSize: 22, lineHeight: 1, letterSpacing: "-0.02em" }}>M</span>
+        </div>
+        <div className="flex flex-col" style={{ lineHeight: 1.15 }}>
+          <span className="ds-h2" style={{ color: "#181c1d" }}>MarketPulse</span>
+          <span className="ds-body-sm" style={{ color: "#3f4949" }}>CRM Management</span>
+        </div>
+      </div>
+
+      <nav className="flex flex-col" style={{ paddingTop: 8 }}>
+        {items.map((it) => {
+          const isActive = it.id === active;
+          return (
+            <div key={it.id} className={"nav-item" + (isActive ? " active" : "")}>
+              <Icon name={it.icon} size={20} color={isActive ? "#01696f" : "#3f4949"} />
+              <span>{it.label}</span>
+            </div>
+          );
+        })}
+      </nav>
+
+      <div style={{ flex: 1 }} />
+
+      <div style={{ padding: 16, borderTop: "1px solid #bec8c9" }}>
+        <p className="ds-body-sm" style={{ color: "#3f4949" }}>v1.0 · Sinergi Group</p>
+      </div>
+    </aside>
+  );
+}
+
+function TopHeader() {
+  return (
+    <header
+      className="fixed top-0 flex items-center"
+      style={{
+        left: 256, right: 0, height: 64,
+        background: "#ffffff", borderBottom: "1px solid #bec8c9",
+        padding: "0 24px", zIndex: 10, gap: 16,
+      }}
+    >
+      <div className="relative" style={{ width: 320 }}>
+        <span
+          className="absolute inset-y-0 left-0 flex items-center pointer-events-none"
+          style={{ paddingLeft: 12, color: "#6f797a" }}
+        >
+          <Icon name="Search" size={18} />
+        </span>
+        <input type="text" placeholder="Cari pelanggan, pesanan..." className="top-search" />
+      </div>
+      <div style={{ flex: 1 }} />
+      <button className="icon-btn" aria-label="Notifikasi"><Icon name="Bell" size={20} /></button>
+      <button className="icon-btn" aria-label="Pengaturan"><Icon name="Settings" size={20} /></button>
+      <button className="icon-btn" aria-label="Bantuan"><Icon name="HelpCircle" size={20} /></button>
+      <div
+        className="flex items-center justify-center"
+        style={{ width: 40, height: 40, borderRadius: 12, background: "#97e6ec", color: "#01696f", fontWeight: 600, fontSize: 14, marginLeft: 4 }}
+        title="Fitri Amelia"
+      >
+        FA
+      </div>
+    </header>
+  );
+}
+
+// ── Data ─────────────────────────────────────────────────────────────────
+const users = [
+  { id: 1, initials: "FA", name: "Fai",            email: "mnfai.work@gmail.com",        role: "admin", active: true,  created: "12 Apr 2026" },
+  { id: 2, initials: "RA", name: "Rina Andriani",  email: "rina.a@sinergigroup.id",      role: "staff", active: true,  created: "18 Apr 2026" },
+  { id: 3, initials: "BS", name: "Budi Santosa",   email: "budi.s@sinergigroup.id",      role: "staff", active: true,  created: "22 Apr 2026" },
+  { id: 4, initials: "DK", name: "Devi Kartika",   email: "devi.k@sinergigroup.id",      role: "staff", active: true,  created: "05 Mei 2026" },
+  { id: 5, initials: "HP", name: "Hadi Permana",   email: "hadi.p@sinergigroup.id",      role: "staff", active: true,  created: "10 Mei 2026" },
+];
+
+// ── Kebab menu (anchored to button) ──────────────────────────────────────
+function KebabMenu({ open, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    function onDoc(e) {
+      if (!ref.current || ref.current.contains(e.target)) return;
+      onClose();
+    }
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div
+      ref={ref}
+      className="kebab-menu"
+      style={{ top: "calc(100% + 4px)", right: 0 }}
+      role="menu"
+    >
+      <div className="kebab-row" role="menuitem">
+        <Icon name="Key" size={16} color="#3f4949" />
+        <span>Reset Password</span>
+      </div>
+      <div className="kebab-row" role="menuitem">
+        <Icon name="Edit" size={16} color="#3f4949" />
+        <span>Edit Pengguna</span>
+      </div>
+      <div className="kebab-divider" />
+      <div className="kebab-row danger" role="menuitem">
+        <Icon name="UserX" size={16} color="#ba1a1a" />
+        <span>Nonaktifkan</span>
+      </div>
+    </div>
+  );
+}
+
+// ── User table ───────────────────────────────────────────────────────────
+function UserTable({ openMenuId, setOpenMenuId }) {
+  return (
+    <div className="ds-card" style={{ overflow: "visible" }}>
+      <table className="ds-table">
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Dibuat</th>
+            <th style={{ width: 80, textAlign: "right" }}>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {users.map((u) => {
+            const isMenuOpen = openMenuId === u.id;
+            return (
+              <tr key={u.id} className={isMenuOpen ? "is-menu-open" : ""}>
+                <td>
+                  <div className="flex items-center" style={{ gap: 12 }}>
+                    <span className="avatar">{u.initials}</span>
+                    <div className="flex flex-col" style={{ lineHeight: 1.25 }}>
+                      <span style={{ color: "#181c1d", fontWeight: 500 }}>{u.name}</span>
+                      <span className="ds-body-sm" style={{ color: "#3f4949" }}>
+                        {u.active ? "Aktif" : "Tidak aktif"}
+                      </span>
+                    </div>
+                  </div>
+                </td>
+                <td style={{ color: "#181c1d" }}>{u.email}</td>
+                <td>
+                  <span className={"role-pill " + (u.role === "admin" ? "role-admin" : "role-staff")}>
+                    {u.role === "admin" ? "Admin" : "Staff"}
+                  </span>
+                </td>
+                <td style={{ color: "#3f4949" }}>{u.created}</td>
+                <td style={{ textAlign: "right", position: "relative" }}>
+                  <div style={{ position: "relative", display: "inline-block" }}>
+                    <button
+                      className={"kebab-btn" + (isMenuOpen ? " is-open" : "")}
+                      onClick={() => setOpenMenuId(isMenuOpen ? null : u.id)}
+                      aria-label={"Aksi untuk " + u.name}
+                      aria-haspopup="menu"
+                      aria-expanded={isMenuOpen}
+                    >
+                      <Icon name="MoreVertical" size={16} />
+                    </button>
+                    <KebabMenu open={isMenuOpen} onClose={() => setOpenMenuId(null)} />
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ── Add User modal mockup ────────────────────────────────────────────────
+function AddUserModalMockup() {
+  const [showPw, setShowPw] = useState(false);
+  return (
+    <div className="modal-shell" style={{ width: 480 }}>
+      <div className="modal-header">
+        <h3 className="ds-h2" style={{ color: "#181c1d" }}>Tambah Pengguna Baru</h3>
+        <button className="icon-btn" aria-label="Tutup" style={{ width: 32, height: 32 }}>
+          <Icon name="X" size={18} />
+        </button>
+      </div>
+      <div className="modal-body">
+        <div className="flex flex-col" style={{ gap: 16 }}>
+          <div>
+            <label className="form-label">Nama</label>
+            <input type="text" className="form-input" placeholder="Nama lengkap" />
+          </div>
+          <div>
+            <label className="form-label">Email</label>
+            <input type="email" className="form-input" placeholder="nama@sinergigroup.id" />
+          </div>
+          <div>
+            <label className="form-label">Password</label>
+            <div style={{ position: "relative" }}>
+              <input
+                type={showPw ? "text" : "password"}
+                className="form-input with-icon"
+                placeholder="Minimal 8 karakter"
+              />
+              <button
+                type="button"
+                className="eye-toggle"
+                onClick={() => setShowPw((v) => !v)}
+                aria-label={showPw ? "Sembunyikan password" : "Tampilkan password"}
+              >
+                <Icon name={showPw ? "EyeOff" : "Eye"} size={18} />
+              </button>
+            </div>
+          </div>
+          <div>
+            <label className="form-label">Role</label>
+            <div style={{ position: "relative" }}>
+              <select className="form-select" defaultValue="staff">
+                <option value="staff">Staff</option>
+                <option value="admin">Admin</option>
+              </select>
+              <span className="absolute pointer-events-none" style={{ right: 12, top: "50%", transform: "translateY(-50%)", color: "#3f4949" }}>
+                <Icon name="ChevronDown" size={16} />
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="modal-footer">
+        <button className="ds-btn-secondary">Batal</button>
+        <button className="ds-btn-primary">Simpan</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Reset Password modal mockup ──────────────────────────────────────────
+function ResetPasswordModalMockup() {
+  const [showPw, setShowPw] = useState(false);
+  return (
+    <div className="modal-shell" style={{ width: 440 }}>
+      <div className="modal-header">
+        <h3 className="ds-h2" style={{ color: "#181c1d" }}>Reset Password</h3>
+        <button className="icon-btn" aria-label="Tutup" style={{ width: 32, height: 32 }}>
+          <Icon name="X" size={18} />
+        </button>
+      </div>
+      <div className="modal-body">
+        <div className="alert-box">
+          <span style={{ marginTop: 1 }}>
+            <Icon name="AlertTriangle" size={16} color="#6e3815" />
+          </span>
+          <p className="ds-body-sm" style={{ color: "#3f4949", margin: 0 }}>
+            Password baru akan menggantikan password lama untuk pengguna ini.
+          </p>
+        </div>
+
+        <div style={{ marginTop: 24 }}>
+          <span className="ds-body-sm" style={{ color: "#3f4949" }}>Pengguna</span>
+          <p className="ds-body-md" style={{ color: "#181c1d", marginTop: 4 }}>
+            Rina Andriani <span style={{ color: "#3f4949" }}>(rina.a@sinergigroup.id)</span>
+          </p>
+        </div>
+
+        <div style={{ marginTop: 16 }}>
+          <label className="form-label">Password Baru</label>
+          <div style={{ position: "relative" }}>
+            <input
+              type={showPw ? "text" : "password"}
+              className="form-input with-icon"
+              placeholder="Masukkan password baru"
+            />
+            <button
+              type="button"
+              className="eye-toggle"
+              onClick={() => setShowPw((v) => !v)}
+              aria-label={showPw ? "Sembunyikan password" : "Tampilkan password"}
+            >
+              <Icon name={showPw ? "EyeOff" : "Eye"} size={18} />
+            </button>
+          </div>
+          <p className="ds-body-sm" style={{ color: "#3f4949", marginTop: 8 }}>
+            Minimal 8 karakter, mengandung huruf dan angka
+          </p>
+        </div>
+      </div>
+      <div className="modal-footer">
+        <button className="ds-btn-secondary">Batal</button>
+        <button className="ds-btn-primary" style={{ background: "#004f54" }}>Reset Password</button>
+      </div>
+    </div>
+  );
+}
+
+// ── App ──────────────────────────────────────────────────────────────────
+function App() {
+  // Row 2 (Rina) kebab open by default so the Reset Password trigger is visible
+  const [openMenuId, setOpenMenuId] = useState(2);
+  const [activeTab, setActiveTab] = useState("pengguna");
+
+  return (
+    <div>
+      <Sidebar active="Pengaturan" />
+      <TopHeader />
+      <main style={{ marginLeft: 256, paddingTop: 64 }}>
+        <div style={{ padding: 24 }}>
+          <h1 className="ds-h1" style={{ color: "#181c1d" }}>Pengaturan</h1>
+          <p className="ds-body-md" style={{ color: "#3f4949", marginTop: 4 }}>
+            Kelola pengguna dan akses sistem
+          </p>
+
+          {/* Tabs */}
+          <div className="tabs">
+            {[
+              { id: "pengguna", label: "Pengguna" },
+              { id: "profil",   label: "Profil Saya" },
+              { id: "tentang",  label: "Tentang Aplikasi" },
+            ].map((t) => (
+              <button
+                key={t.id}
+                className={"tab" + (activeTab === t.id ? " active" : "")}
+                onClick={() => setActiveTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Pengguna tab */}
+          {activeTab === "pengguna" && (
+            <div style={{ marginTop: 24 }}>
+              <div className="flex items-start justify-between">
+                <div>
+                  <h2 className="ds-h2" style={{ color: "#181c1d" }}>Daftar Pengguna</h2>
+                  <p className="ds-body-sm" style={{ color: "#3f4949", marginTop: 4 }}>5 pengguna aktif</p>
+                </div>
+                <button className="ds-btn-primary">
+                  <Icon name="UserPlus" size={16} color="#ffffff" />
+                  <span>Tambah Pengguna</span>
+                </button>
+              </div>
+
+              <div style={{ marginTop: 16 }}>
+                <UserTable openMenuId={openMenuId} setOpenMenuId={setOpenMenuId} />
+              </div>
+
+              {/* ── Modal mockups section ───────────────────────────── */}
+              <div style={{ marginTop: 48 }}>
+                <div className="flex items-center" style={{ gap: 8 }}>
+                  <span className="design-callout">
+                    <Icon name="Sparkles" size={11} color="#6e3815" /> KONTEKS MODAL
+                  </span>
+                  <span className="ds-body-sm" style={{ color: "#3f4949" }}>
+                    Kedua modal di bawah ditampilkan sebagai mockup. Di runtime mereka muncul sebagai overlay di tengah layar.
+                  </span>
+                </div>
+
+                <div className="flex" style={{ gap: 32, marginTop: 24, flexWrap: "wrap", alignItems: "flex-start" }}>
+                  <div>
+                    <div className="modal-annotation">
+                      <Icon name="ArrowUpRight" size={16} color="#8b4f2a" className="design-arrow" />
+                      <span>
+                        <strong style={{ color: "#181c1d" }}>Modal 1</strong> · dibuka dari tombol{" "}
+                        <span style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          padding: "1px 6px",
+                          background: "#004f54",
+                          color: "#ffffff",
+                          borderRadius: 2,
+                          fontWeight: 500,
+                          fontSize: 12,
+                        }}>
+                          <Icon name="UserPlus" size={11} color="#ffffff" /> Tambah Pengguna
+                        </span>
+                      </span>
+                    </div>
+                    <AddUserModalMockup />
+                  </div>
+
+                  <div>
+                    <div className="modal-annotation">
+                      <Icon name="ArrowUpRight" size={16} color="#8b4f2a" className="design-arrow" />
+                      <span>
+                        <strong style={{ color: "#181c1d" }}>Modal 2</strong> · dibuka dari{" "}
+                        <span style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          padding: "1px 6px",
+                          background: "#ebeeee",
+                          color: "#181c1d",
+                          borderRadius: 2,
+                          fontWeight: 500,
+                          fontSize: 12,
+                        }}>
+                          ⋮
+                        </span>{" "}
+                        →{" "}
+                        <span style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          padding: "1px 6px",
+                          background: "#f1f4f4",
+                          color: "#181c1d",
+                          borderRadius: 2,
+                          fontWeight: 500,
+                          fontSize: 12,
+                          border: "1px solid #bec8c9",
+                        }}>
+                          <Icon name="Key" size={11} color="#3f4949" /> Reset Password
+                        </span>
+                      </span>
+                    </div>
+                    <ResetPasswordModalMockup />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Placeholder for other tabs */}
+          {activeTab !== "pengguna" && (
+            <div className="ds-card" style={{ marginTop: 24, padding: 48, textAlign: "center" }}>
+              <p className="ds-body-md" style={{ color: "#3f4949" }}>
+                Bagian ini akan tersedia di versi berikutnya.
+              </p>
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

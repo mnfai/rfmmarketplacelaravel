@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MarketPulse CRM — Follow Up</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="followup-data.js"></script>
+<style>
+  html, body, #root { height: 100%; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f7fafa; color: #181c1d; }
+
+  .ds-h1         { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .ds-h2         { font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .ds-body-md    { font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .ds-body-sm    { font-size: 12px; font-weight: 400; line-height: 1.5; }
+  .ds-label-md   { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .ds-label-sm   { font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; }
+
+  .ds-card { background: #ffffff; border: 1px solid #bec8c9; border-radius: 2px; }
+
+  .top-search {
+    height: 40px; background: #ebeeee; border: 0; border-radius: 2px;
+    padding: 0 12px 0 40px; font-size: 14px; color: #181c1d; width: 100%; outline: none;
+  }
+  .top-search::placeholder { color: #6f797a; }
+  .top-search:focus { box-shadow: inset 0 0 0 2px #004f54; background: #ffffff; }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 2px; color: #3f4949; cursor: pointer; transition: background 120ms;
+  }
+  .icon-btn:hover { background: #f1f4f4; }
+
+  .nav-item {
+    height: 48px; display: flex; align-items: center; gap: 12px;
+    padding: 0 16px; color: #181c1d; font-size: 14px; font-weight: 500;
+    cursor: pointer; border-left: 4px solid transparent; padding-left: 12px;
+    transition: background 120ms;
+  }
+  .nav-item:hover { background: #f1f4f4; }
+  .nav-item.active { background: #f1f4f4; color: #01696f; border-left-color: #01696f; }
+
+  /* Pills */
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 10px; border-radius: 2px;
+    font-size: 12px; font-weight: 600; line-height: 1;
+    letter-spacing: 0.02em; white-space: nowrap;
+  }
+  .pill-new     { background: #d6e0f4; color: #1a3a7a; }
+  .pill-repeat  { background: #ffceb5; color: #6e3815; }
+  .pill-vip     { background: #e6d4f5; color: #4a1a7a; }
+  .pill-atrisk  { background: #ffdad6; color: #93000a; }
+  .pill-lost    { background: #e0e3e3; color: #3f4949; }
+
+  /* Platform badges */
+  .platform-badge {
+    width: 24px; height: 24px; border-radius: 2px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #ffffff; font-weight: 700; font-size: 13px; line-height: 1;
+  }
+  .platform-badge.shopee { background: #EE4D2D; }
+  .platform-badge.tiktok { background: #000000; }
+
+  /* Filter bar controls */
+  .ds-select {
+    height: 36px; background: #ffffff; border: 1px solid #bec8c9;
+    border-radius: 2px; padding: 0 32px 0 12px;
+    font-size: 14px; font-weight: 500; color: #181c1d;
+    appearance: none; -webkit-appearance: none;
+    cursor: pointer; outline: none;
+  }
+  .ds-select:focus { border-color: #004f54; box-shadow: inset 0 0 0 1px #004f54; }
+
+  .ds-input-text {
+    height: 36px; background: #ffffff; border: 1px solid #bec8c9;
+    border-radius: 2px; padding: 0 12px;
+    font-size: 14px; color: #181c1d; outline: none;
+  }
+  .ds-input-text::placeholder { color: #6f797a; }
+  .ds-input-text:focus { border-color: #004f54; box-shadow: inset 0 0 0 1px #004f54; }
+
+  .ds-input-search {
+    height: 36px; background: #ebeeee; border: 0; border-radius: 2px;
+    padding: 0 12px 0 36px; font-size: 14px; color: #181c1d; width: 100%; outline: none;
+  }
+  .ds-input-search::placeholder { color: #6f797a; }
+  .ds-input-search:focus { box-shadow: inset 0 0 0 2px #004f54; background: #ffffff; }
+
+  .joined-range {
+    display: inline-flex;
+    border: 1px solid #bec8c9;
+    border-radius: 2px;
+    overflow: hidden;
+    height: 36px;
+    background: #ffffff;
+  }
+  .joined-range input {
+    width: 80px; height: 100%;
+    border: 0; padding: 0 8px;
+    text-align: center;
+    background: transparent;
+    font-size: 14px; color: #181c1d; outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .joined-range input::placeholder { color: #6f797a; font-weight: 400; }
+  .joined-range .sep {
+    width: 1px; background: #bec8c9; align-self: stretch;
+  }
+  .joined-range:focus-within { box-shadow: inset 0 0 0 1px #004f54; border-color: #004f54; }
+
+  .ds-btn-primary {
+    height: 36px; padding: 0 20px;
+    background: #004f54; color: #ffffff;
+    font-size: 14px; font-weight: 500;
+    border: 0; border-radius: 2px; cursor: pointer;
+    transition: background 120ms;
+  }
+  .ds-btn-primary:hover { background: #01696f; }
+
+  .ds-btn-link {
+    height: 36px; padding: 0 8px;
+    background: transparent; color: #3f4949;
+    font-size: 14px; font-weight: 500;
+    border: 0; cursor: pointer;
+  }
+  .ds-btn-link:hover { color: #181c1d; text-decoration: underline; }
+
+  /* Bulk action bar */
+  .bulk-bar {
+    height: 48px;
+    background: #01696f;
+    color: #97e6ec;
+    border-radius: 2px;
+    padding: 0 16px;
+    display: flex; align-items: center;
+    gap: 12px;
+  }
+  .bulk-bar input.inline-num {
+    width: 56px; height: 32px;
+    background: rgba(255,255,255,0.12);
+    color: #ffffff;
+    border: 1px solid rgba(151,230,236,0.5);
+    border-radius: 2px;
+    text-align: center;
+    font-size: 14px; font-weight: 500;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .bulk-bar input.inline-num:focus { border-color: #97e6ec; box-shadow: inset 0 0 0 1px #97e6ec; }
+  .bulk-bar select.inline-select {
+    height: 32px;
+    padding: 0 28px 0 10px;
+    background: rgba(255,255,255,0.12);
+    color: #ffffff;
+    border: 1px solid rgba(151,230,236,0.5);
+    border-radius: 2px;
+    font-size: 14px; font-weight: 500;
+    appearance: none; -webkit-appearance: none;
+    cursor: pointer;
+  }
+  .bulk-bar select.inline-select option { color: #181c1d; background: #ffffff; }
+  .bulk-bar-apply {
+    height: 32px; padding: 0 14px;
+    background: #ffffff; color: #004f54;
+    border: 0; border-radius: 2px;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+  }
+  .bulk-bar-apply:hover { background: #f1f4f4; }
+  .bulk-bar-cancel {
+    background: transparent; color: #97e6ec;
+    font-size: 14px; font-weight: 500;
+    border: 0; cursor: pointer;
+    padding: 0 4px;
+  }
+  .bulk-bar-cancel:hover { text-decoration: underline; }
+
+  /* Table */
+  .ds-table { width: 100%; border-collapse: collapse; min-width: 1300px; }
+  .ds-table thead th {
+    height: 40px; background: #f1f4f4; text-align: left;
+    padding: 0 12px; color: #3f4949;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; white-space: nowrap; user-select: none;
+    position: sticky; top: 0; z-index: 1;
+  }
+  .ds-table tbody td {
+    height: 60px; padding: 0 12px;
+    font-size: 14px; color: #181c1d;
+    border-bottom: 1px solid #bec8c9; vertical-align: middle;
+  }
+  .ds-table tbody tr { transition: background 80ms; }
+  .ds-table tbody tr:hover td { background: #f1f4f4; }
+  .ds-table tbody tr.is-selected td { background: #f1f4f4; }
+  .ds-table tbody tr:last-child td { border-bottom: 0; }
+
+  /* Checkbox */
+  .ds-checkbox {
+    appearance: none; -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border: 1.5px solid #6f797a;
+    border-radius: 2px;
+    background: #ffffff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    transition: background 120ms, border-color 120ms;
+    vertical-align: middle;
+  }
+  .ds-checkbox:checked {
+    background: #004f54; border-color: #004f54;
+  }
+  .ds-checkbox:checked::after {
+    content: "";
+    width: 10px; height: 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>");
+    background-size: contain; background-repeat: no-repeat;
+  }
+  .ds-checkbox:indeterminate {
+    background: #004f54; border-color: #004f54;
+  }
+  .ds-checkbox:indeterminate::after {
+    content: ""; width: 10px; height: 2px; background: #ffffff;
+  }
+
+  /* Status pill button (dropdown trigger) */
+  .status-pill {
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px 0 12px;
+    border-radius: 2px;
+    font-size: 12px; font-weight: 600; line-height: 1;
+    letter-spacing: 0.02em; white-space: nowrap;
+    cursor: pointer;
+    border: 0;
+    user-select: none;
+  }
+  .status-pill .status-chev { opacity: 0.7; }
+
+  /* Status menu */
+  .status-menu {
+    position: absolute;
+    z-index: 30;
+    min-width: 200px;
+    background: #ffffff;
+    border: 1px solid #bec8c9;
+    border-radius: 2px;
+    box-shadow: 0 4px 16px rgba(24,28,29,0.08);
+    padding: 4px 0;
+  }
+  .status-menu-row {
+    height: 36px;
+    display: flex; align-items: center;
+    padding: 0 12px; gap: 10px;
+    font-size: 14px; color: #181c1d;
+    cursor: pointer;
+  }
+  .status-menu-row:hover { background: #f1f4f4; }
+  .status-menu-row.is-selected { background: #f1f4f4; }
+  .status-menu-dot {
+    width: 10px; height: 10px; border-radius: 12px; flex-shrink: 0;
+  }
+
+  /* Respon Chat input */
+  .respon-input {
+    width: 100%;
+    height: 32px;
+    background: #ebeeee;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    padding: 0 10px;
+    font-size: 14px; color: #181c1d;
+    outline: none;
+  }
+  .respon-input::placeholder { font-style: italic; color: #6f797a; font-size: 12px; }
+  .respon-input:hover { background: #e6e9e9; }
+  .respon-input:focus { background: #ffffff; border-color: #004f54; box-shadow: inset 0 0 0 1px #004f54; }
+  .respon-input.is-focused { background: #ffffff; border-color: #004f54; box-shadow: inset 0 0 0 1px #004f54; }
+
+  /* WhatsApp button */
+  .wa-btn {
+    width: 32px; height: 32px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #25D366;
+    color: #ffffff;
+    border: 0; border-radius: 2px;
+    cursor: pointer;
+    transition: background 120ms;
+    text-decoration: none;
+  }
+  .wa-btn:hover { background: #1ebe5d; }
+  .wa-btn.disabled {
+    background: #ebeeee; color: #6f797a; cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Saved toast — anchored to row */
+  @keyframes saved-fade {
+    0%   { opacity: 0; transform: translateX(-4px); }
+    15%  { opacity: 1; transform: translateX(0); }
+    70%  { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(0); }
+  }
+  .saved-toast {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: #15803d; font-size: 12px; font-weight: 500;
+    margin-left: 8px;
+    animation: saved-fade 3.2s ease-in forwards;
+  }
+
+  /* Page btn */
+  .page-btn {
+    width: 32px; height: 32px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #ffffff; border: 1px solid #bec8c9; border-radius: 2px;
+    color: #181c1d; font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: background 120ms;
+  }
+  .page-btn:hover:not(:disabled):not(.active) { background: #f1f4f4; }
+  .page-btn.active { background: #004f54; border-color: #004f54; color: #ffffff; }
+  .page-btn:disabled { color: #bec8c9; cursor: not-allowed; }
+  .page-ellipsis {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 32px; color: #6f797a; font-size: 14px;
+  }
+
+  .truncate-product {
+    display: inline-block; max-width: 220px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useEffect, useRef, useState, useMemo, useLayoutEffect } = React;
+const FOLLOWUP_ROWS  = window.FOLLOWUP_ROWS;
+const STATUS_OPTIONS = window.STATUS_OPTIONS;
+const STAGE_PILL     = window.STAGE_PILL;
+const STATUS_BY_ID   = Object.fromEntries(STATUS_OPTIONS.map((s) => [s.id, s]));
+
+// ── Lucide wrapper ───────────────────────────────────────────────────────
+const Icon = ({ name, size = 20, color = "currentColor", strokeWidth = 2, className = "" }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !window.lucide || !window.lucide.icons[name]) return;
+    ref.current.innerHTML = "";
+    const svg = window.lucide.createElement(window.lucide.icons[name]);
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.setAttribute("stroke", color);
+    svg.setAttribute("stroke-width", strokeWidth);
+    ref.current.appendChild(svg);
+  }, [name, size, color, strokeWidth]);
+  return <span ref={ref} className={"inline-flex shrink-0 " + className} style={{ width: size, height: size, color }} />;
+};
+
+// ── Sidebar ──────────────────────────────────────────────────────────────
+function Sidebar({ active = "Follow-Up" }) {
+  const items = [
+    { id: "Dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+    { id: "Pelanggan", label: "Pelanggan", icon: "Users" },
+    { id: "Analisis Produk", label: "Analisis Produk", icon: "BarChart2" },
+    { id: "Import",    label: "Import",    icon: "Upload" },
+    { id: "Follow-Up", label: "Follow-Up", icon: "MessageCircle" },
+    { id: "Pengaturan",label: "Pengaturan",icon: "Settings" },
+  ];
+  return (
+    <aside
+      className="fixed top-0 left-0 h-screen flex flex-col"
+      style={{ width: 256, background: "#ffffff", borderRight: "1px solid #bec8c9", zIndex: 20 }}
+    >
+      <div
+        className="flex items-center"
+        style={{ gap: 12, padding: "0 16px", borderBottom: "1px solid #bec8c9", height: 64 }}
+      >
+        <div
+          className="flex items-center justify-center shrink-0"
+          style={{ width: 40, height: 40, background: "#004f54", borderRadius: 4 }}
+        >
+          <span style={{ color: "#ffffff", fontWeight: 700, fontSize: 22, lineHeight: 1, letterSpacing: "-0.02em" }}>M</span>
+        </div>
+        <div className="flex flex-col" style={{ lineHeight: 1.15 }}>
+          <span className="ds-h2" style={{ color: "#181c1d" }}>MarketPulse</span>
+          <span className="ds-body-sm" style={{ color: "#3f4949" }}>CRM Management</span>
+        </div>
+      </div>
+
+      <nav className="flex flex-col" style={{ paddingTop: 8 }}>
+        {items.map((it) => {
+          const isActive = it.id === active;
+          return (
+            <div key={it.id} className={"nav-item" + (isActive ? " active" : "")}>
+              <Icon name={it.icon} size={20} color={isActive ? "#01696f" : "#3f4949"} />
+              <span>{it.label}</span>
+            </div>
+          );
+        })}
+      </nav>
+
+      <div style={{ flex: 1 }} />
+      <div style={{ padding: 16, borderTop: "1px solid #bec8c9" }}>
+        <p className="ds-body-sm" style={{ color: "#3f4949" }}>v1.0 · Sinergi Group</p>
+      </div>
+    </aside>
+  );
+}
+
+// ── Top header ───────────────────────────────────────────────────────────
+function TopHeader() {
+  return (
+    <header
+      className="fixed top-0 flex items-center"
+      style={{
+        left: 256, right: 0, height: 64,
+        background: "#ffffff", borderBottom: "1px solid #bec8c9",
+        padding: "0 24px", zIndex: 10, gap: 16,
+      }}
+    >
+      <div className="relative" style={{ width: 320 }}>
+        <span
+          className="absolute inset-y-0 left-0 flex items-center pointer-events-none"
+          style={{ paddingLeft: 12, color: "#6f797a" }}
+        >
+          <Icon name="Search" size={18} />
+        </span>
+        <input type="text" placeholder="Cari pelanggan, pesanan..." className="top-search" />
+      </div>
+      <div style={{ flex: 1 }} />
+      <button className="icon-btn" aria-label="Notifikasi"><Icon name="Bell" size={20} /></button>
+      <button className="icon-btn" aria-label="Pengaturan"><Icon name="Settings" size={20} /></button>
+      <button className="icon-btn" aria-label="Bantuan"><Icon name="HelpCircle" size={20} /></button>
+      <div
+        className="flex items-center justify-center"
+        style={{ width: 40, height: 40, borderRadius: 12, background: "#97e6ec", color: "#01696f", fontWeight: 600, fontSize: 14, marginLeft: 4 }}
+        title="Fitri Amelia"
+      >
+        FA
+      </div>
+    </header>
+  );
+}
+
+// ── Page header ──────────────────────────────────────────────────────────
+function PageHeader() {
+  return (
+    <div>
+      <h1 className="ds-h1" style={{ color: "#181c1d" }}>Follow Up Pelanggan</h1>
+      <p className="ds-body-md" style={{ color: "#3f4949", marginTop: 4 }}>
+        <span style={{ color: "#01696f", fontWeight: 600 }}>847</span> pelanggan menunggu tindak lanjut
+      </p>
+    </div>
+  );
+}
+
+// ── Filter bar ───────────────────────────────────────────────────────────
+function FilterBar({ values, onChange, onApply, onReset }) {
+  const ChevDown = ({ right = 10 }) => (
+    <span className="absolute pointer-events-none" style={{ right, top: "50%", transform: "translateY(-50%)", color: "#3f4949" }}>
+      <Icon name="ChevronDown" size={14} />
+    </span>
+  );
+  return (
+    <div
+      className="ds-card flex items-center flex-wrap"
+      style={{ minHeight: 72, padding: "12px 16px", gap: 12, marginTop: 16 }}
+    >
+      {/* Marketplace */}
+      <div className="relative" style={{ width: 140 }}>
+        <select className="ds-select" style={{ width: "100%" }} value={values.mp} onChange={(e) => onChange("mp", e.target.value)}>
+          <option value="all">Semua Marketplace</option>
+          <option value="shopee">Shopee</option>
+          <option value="tiktok">TikTok</option>
+        </select>
+        <ChevDown />
+      </div>
+
+      {/* Date range */}
+      <div className="relative" style={{ width: 200 }}>
+        <span className="absolute inset-y-0 left-0 flex items-center pointer-events-none" style={{ paddingLeft: 12, color: "#3f4949" }}>
+          <Icon name="Calendar" size={14} />
+        </span>
+        <button
+          type="button"
+          className="ds-select"
+          style={{ width: "100%", textAlign: "left", paddingLeft: 32 }}
+        >
+          01 — 18 Mei 2026
+        </button>
+        <ChevDown />
+      </div>
+
+      {/* Stage */}
+      <div className="relative" style={{ width: 160 }}>
+        <select className="ds-select" style={{ width: "100%" }} value={values.stage} onChange={(e) => onChange("stage", e.target.value)}>
+          <option value="all">Semua Stage</option>
+          <option value="new">New</option>
+          <option value="repeat">Repeat</option>
+          <option value="vip">VIP</option>
+          <option value="atrisk">At Risk</option>
+          <option value="lost">Lost</option>
+        </select>
+        <ChevDown />
+      </div>
+
+      {/* Joined Min/Max */}
+      <div className="joined-range" aria-label="Rentang jumlah order">
+        <input type="number" min="0" placeholder="Min" value={values.min} onChange={(e) => onChange("min", e.target.value)} />
+        <span className="sep" />
+        <input type="number" min="0" placeholder="Maks" value={values.max} onChange={(e) => onChange("max", e.target.value)} />
+      </div>
+
+      {/* Product search */}
+      <div className="relative" style={{ flex: 1, minWidth: 200 }}>
+        <span className="absolute inset-y-0 left-0 flex items-center pointer-events-none" style={{ paddingLeft: 12, color: "#6f797a" }}>
+          <Icon name="Search" size={14} />
+        </span>
+        <input
+          type="text"
+          placeholder="Cari nama produk..."
+          className="ds-input-search"
+          value={values.product}
+          onChange={(e) => onChange("product", e.target.value)}
+        />
+      </div>
+
+      <button className="ds-btn-primary" style={{ width: 100 }} onClick={onApply}>Terapkan</button>
+      <button className="ds-btn-link" onClick={onReset}>Reset</button>
+    </div>
+  );
+}
+
+// ── Bulk action bar ──────────────────────────────────────────────────────
+function BulkBar({ count, onClear }) {
+  const [from, setFrom] = useState(1);
+  const [to, setTo] = useState(15);
+  const [target, setTarget] = useState("sudahwa");
+  return (
+    <div className="bulk-bar" style={{ marginTop: 12 }}>
+      <div className="flex items-center" style={{ gap: 8, color: "#ffffff", fontWeight: 500 }}>
+        <Icon name="CheckSquare" size={16} color="#ffffff" />
+        <span style={{ fontSize: 14, fontWeight: 500 }}>{count} baris dipilih</span>
+      </div>
+      <div style={{ flex: 1, display: "flex", justifyContent: "center", alignItems: "center", gap: 8, color: "#ffffff" }}>
+        <span style={{ fontSize: 14 }}>Tandai baris</span>
+        <input className="inline-num" type="number" min="1" value={from} onChange={(e) => setFrom(+e.target.value || 0)} />
+        <span style={{ fontSize: 14 }}>sampai</span>
+        <input className="inline-num" type="number" min="1" value={to}   onChange={(e) => setTo(+e.target.value || 0)} />
+        <span style={{ fontSize: 14 }}>sebagai</span>
+        <div className="relative">
+          <select className="inline-select" value={target} onChange={(e) => setTarget(e.target.value)}>
+            {STATUS_OPTIONS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+          <span className="absolute pointer-events-none" style={{ right: 8, top: "50%", transform: "translateY(-50%)", color: "#ffffff" }}>
+            <Icon name="ChevronDown" size={14} color="#ffffff" />
+          </span>
+        </div>
+      </div>
+      <button className="bulk-bar-apply">Terapkan</button>
+      <button className="bulk-bar-cancel" onClick={onClear}>Batal</button>
+    </div>
+  );
+}
+
+// ── Status dropdown trigger + menu ───────────────────────────────────────
+function StatusDropdown({ value, onChange, forceOpen = false }) {
+  const [open, setOpen] = useState(forceOpen);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onDoc(e) {
+      if (!triggerRef.current) return;
+      if (triggerRef.current.contains(e.target)) return;
+      if (menuRef.current && menuRef.current.contains(e.target)) return;
+      setOpen(false);
+    }
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+
+  const s = STATUS_BY_ID[value];
+  return (
+    <div style={{ position: "relative", display: "inline-block" }}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="status-pill"
+        style={{ background: s.bg, color: s.color, fontStyle: s.italic ? "italic" : "normal" }}
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <span>{s.label}</span>
+        <span className="status-chev"><Icon name="ChevronDown" size={12} color={s.color} /></span>
+      </button>
+      {open && (
+        <div
+          ref={menuRef}
+          className="status-menu"
+          style={{ top: "calc(100% + 4px)", left: 0 }}
+          role="listbox"
+        >
+          {STATUS_OPTIONS.map((opt) => (
+            <div
+              key={opt.id}
+              role="option"
+              aria-selected={value === opt.id}
+              className={"status-menu-row" + (value === opt.id ? " is-selected" : "")}
+              onClick={() => { onChange(opt.id); setOpen(false); }}
+            >
+              <span className="status-menu-dot" style={{ background: opt.bg, border: `1px solid ${opt.color}` }} />
+              <span style={{ fontStyle: opt.italic ? "italic" : "normal" }}>{opt.label}</span>
+              {value === opt.id && (
+                <span style={{ marginLeft: "auto", color: "#004f54" }}>
+                  <Icon name="Check" size={14} color="#004f54" />
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Respon Chat input ────────────────────────────────────────────────────
+function ResponInput({ value, onChange, forceFocus = false, onCommit }) {
+  const ref = useRef(null);
+  const [local, setLocal] = useState(value || "");
+  useEffect(() => { setLocal(value || ""); }, [value]);
+  useEffect(() => {
+    if (forceFocus && ref.current) ref.current.focus();
+  }, [forceFocus]);
+
+  return (
+    <input
+      ref={ref}
+      type="text"
+      className={"respon-input" + (forceFocus ? " is-focused" : "")}
+      placeholder="Tambah catatan..."
+      value={local}
+      onChange={(e) => setLocal(e.target.value)}
+      onBlur={() => {
+        if (local !== value) {
+          onChange(local);
+          if (onCommit) onCommit();
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+    />
+  );
+}
+
+// ── Phone formatting helper ──────────────────────────────────────────────
+function phoneToWaHref(p) {
+  if (!p) return null;
+  const digits = p.replace(/\D/g, "");
+  // Convert leading 0 to 62 for wa.me
+  const normalized = digits.startsWith("0") ? "62" + digits.slice(1) : digits;
+  return `https://wa.me/${normalized}`;
+}
+
+// ── App ──────────────────────────────────────────────────────────────────
+function App() {
+  // Filter state (display only — filter doesn't truly apply in prototype)
+  const [filter, setFilter] = useState({
+    mp: "all", date: "01-18 Mei 2026", stage: "all", min: "", max: "", product: "",
+  });
+  const onFilterChange = (k, v) => setFilter((f) => ({ ...f, [k]: v }));
+
+  // Table state
+  const [rows, setRows] = useState(FOLLOWUP_ROWS);
+  // First 3 rows selected by default to demonstrate the bulk action bar
+  const [selected, setSelected] = useState(new Set([1, 2, 3]));
+
+  // Demonstrate dropdown OPEN on row id=4
+  const dropdownOpenRowId = 4;
+  // Demonstrate input FOCUS on row id=6
+  const focusInputRowId = 6;
+  // Demonstrate "Tersimpan" toast on row id=7 (auto-fades, plays once on mount)
+  const [savedToastRow, setSavedToastRow] = useState(7);
+
+  useEffect(() => {
+    // Fade out toast after the CSS animation completes
+    const t = setTimeout(() => setSavedToastRow(null), 3400);
+    return () => clearTimeout(t);
+  }, []);
+
+  function toggleRow(id) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+  function toggleAll() {
+    if (selected.size === rows.length) setSelected(new Set());
+    else setSelected(new Set(rows.map((r) => r.id)));
+  }
+  function clearSelection() { setSelected(new Set()); }
+  function updateRow(id, patch) {
+    setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+    setSavedToastRow(id);
+    setTimeout(() => setSavedToastRow((cur) => (cur === id ? null : cur)), 3400);
+  }
+
+  // Master checkbox indeterminate effect
+  const masterRef = useRef(null);
+  useLayoutEffect(() => {
+    if (!masterRef.current) return;
+    masterRef.current.indeterminate = selected.size > 0 && selected.size < rows.length;
+  }, [selected, rows.length]);
+
+  const selCount = selected.size;
+
+  return (
+    <div>
+      <Sidebar active="Follow-Up" />
+      <TopHeader />
+      <main style={{ marginLeft: 256, paddingTop: 64 }}>
+        <div style={{ padding: 24 }}>
+          <PageHeader />
+          <FilterBar
+            values={filter}
+            onChange={onFilterChange}
+            onApply={() => { /* noop */ }}
+            onReset={() => setFilter({ mp: "all", date: "01-18 Mei 2026", stage: "all", min: "", max: "", product: "" })}
+          />
+
+          {selCount > 0 && <BulkBar count={selCount} onClear={clearSelection} />}
+
+          <div
+            className="ds-card"
+            style={{ marginTop: selCount > 0 ? 12 : 12, overflow: "hidden" }}
+          >
+            <div style={{ overflowX: "auto" }}>
+              <table className="ds-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: 48 }}>No</th>
+                    <th style={{ width: 40 }}>
+                      <input
+                        ref={masterRef}
+                        type="checkbox"
+                        className="ds-checkbox"
+                        checked={selected.size > 0 && selected.size === rows.length}
+                        onChange={toggleAll}
+                        aria-label="Pilih semua"
+                      />
+                    </th>
+                    <th>Nama Pelanggan</th>
+                    <th>No. HP</th>
+                    <th>MP</th>
+                    <th>Stage</th>
+                    <th style={{ textAlign: "right" }}>Total Order</th>
+                    <th>Produk Terakhir</th>
+                    <th>Tgl Order</th>
+                    <th>Status Kontak</th>
+                    <th style={{ minWidth: 220 }}>Respon Chat</th>
+                    <th style={{ width: 70, textAlign: "center" }}>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r, i) => {
+                    const isSelected = selected.has(r.id);
+                    const waHref = phoneToWaHref(r.phone);
+                    return (
+                      <tr key={r.id} className={isSelected ? "is-selected" : ""}>
+                        <td style={{ color: "#3f4949", fontVariantNumeric: "tabular-nums" }}>
+                          {String(i + 1).padStart(2, "0")}
+                        </td>
+                        <td>
+                          <input
+                            type="checkbox"
+                            className="ds-checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleRow(r.id)}
+                            aria-label={"Pilih " + r.name}
+                          />
+                        </td>
+                        <td>
+                          <div className="flex flex-col" style={{ lineHeight: 1.25 }}>
+                            <span style={{ color: "#181c1d", fontWeight: 500 }}>{r.name}</span>
+                            <span className="ds-body-sm" style={{ color: "#3f4949" }}>{r.masked}</span>
+                          </div>
+                        </td>
+                        <td style={{ color: r.phone ? "#181c1d" : "#6f797a", fontVariantNumeric: "tabular-nums" }}>
+                          {r.phone || "—"}
+                        </td>
+                        <td><span className={"platform-badge " + r.mp}>{r.mp === "shopee" ? "S" : "T"}</span></td>
+                        <td><span className={STAGE_PILL[r.stage].cls}>{STAGE_PILL[r.stage].label}</span></td>
+                        <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{r.orders}</td>
+                        <td>
+                          <span className="truncate-product" title={r.product}>{r.product}</span>
+                        </td>
+                        <td style={{ color: "#3f4949" }}>{r.date}</td>
+                        <td>
+                          <div className="flex items-center">
+                            <StatusDropdown
+                              value={r.status}
+                              onChange={(v) => updateRow(r.id, { status: v })}
+                              forceOpen={r.id === dropdownOpenRowId}
+                            />
+                            {savedToastRow === r.id && (
+                              <span className="saved-toast" key={"toast-" + r.id + "-" + Date.now()}>
+                                <Icon name="Check" size={12} color="#15803d" />
+                                Tersimpan
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td>
+                          <ResponInput
+                            value={r.note}
+                            onChange={(v) => updateRow(r.id, { note: v })}
+                            forceFocus={r.id === focusInputRowId}
+                          />
+                        </td>
+                        <td style={{ textAlign: "center" }}>
+                          {waHref ? (
+                            <a
+                              href={waHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="wa-btn"
+                              aria-label={"Kirim WhatsApp ke " + r.name}
+                              title={"WhatsApp ke " + r.phone}
+                            >
+                              <Icon name="MessageCircle" size={16} color="#ffffff" />
+                            </a>
+                          ) : (
+                            <span className="wa-btn disabled" title="No HP belum diisi" aria-label="No HP belum diisi">
+                              <Icon name="MessageCircle" size={16} color="#6f797a" />
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Pagination */}
+          <div className="flex items-center justify-between" style={{ marginTop: 16 }}>
+            <span className="ds-body-sm" style={{ color: "#3f4949" }}>
+              Menampilkan 1–15 dari 847 pelanggan menunggu tindak lanjut
+            </span>
+            <div className="flex items-center" style={{ gap: 6 }}>
+              <button className="page-btn" disabled aria-label="Halaman sebelumnya">
+                <Icon name="ChevronLeft" size={16} />
+              </button>
+              <button className="page-btn active">1</button>
+              <button className="page-btn">2</button>
+              <button className="page-btn">3</button>
+              <span className="page-ellipsis">…</span>
+              <button className="page-btn">57</button>
+              <button className="page-btn" aria-label="Halaman berikutnya">
+                <Icon name="ChevronRight" size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

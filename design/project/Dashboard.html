@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MarketPulse CRM — Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>
+  // Silence recharts' internal defaultProps deprecation warnings (XAxis/YAxis).
+  // Library-level noise; not actionable from app code.
+  (function () {
+    const origError = console.error;
+    console.error = function (...args) {
+      const msg = typeof args[0] === "string" ? args[0] : "";
+      if (msg.includes("defaultProps will be removed")) return;
+      return origError.apply(console, args);
+    };
+  })();
+</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  html, body, #root { height: 100%; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f7fafa; color: #181c1d; }
+
+  /* Typography helpers per design system */
+  .ds-display    { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .ds-h1         { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .ds-h2         { font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .ds-body-lg    { font-size: 16px; font-weight: 400; line-height: 1.5; }
+  .ds-body-md    { font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .ds-body-sm    { font-size: 12px; font-weight: 400; line-height: 1.5; }
+  .ds-label-md   { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .ds-label-sm   { font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; }
+
+  .ds-card {
+    background: #ffffff;
+    border: 1px solid #bec8c9;
+    border-radius: 2px;
+  }
+
+  .ds-input {
+    height: 40px;
+    background: #ebeeee;
+    border: 0;
+    border-radius: 2px;
+    padding: 0 12px 0 40px;
+    font-size: 14px;
+    color: #181c1d;
+    width: 100%;
+    outline: none;
+  }
+  .ds-input::placeholder { color: #6f797a; }
+  .ds-input:focus { box-shadow: inset 0 0 0 2px #004f54; background: #ffffff; }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 2px;
+    color: #3f4949;
+    cursor: pointer;
+    transition: background 120ms;
+  }
+  .icon-btn:hover { background: #f1f4f4; }
+
+  /* Sidebar nav */
+  .nav-item {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    color: #181c1d;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border-left: 4px solid transparent;
+    padding-left: 12px; /* 16 - 4 to keep text aligned */
+    transition: background 120ms;
+  }
+  .nav-item:hover { background: #f1f4f4; }
+  .nav-item.active {
+    background: #f1f4f4;
+    color: #01696f;
+    border-left-color: #01696f;
+  }
+  .nav-item.active .nav-icon { color: #01696f; }
+  .nav-icon { color: #3f4949; }
+
+  /* Stage pills */
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .pill-new     { background: #d6e0f4; color: #1a3a7a; }
+  .pill-repeat  { background: #ffceb5; color: #6e3815; }
+  .pill-vip     { background: #e6d4f5; color: #4a1a7a; }
+  .pill-atrisk  { background: #ffdad6; color: #93000a; }
+  .pill-lost    { background: #e0e3e3; color: #3f4949; }
+
+  /* Platform badges 24×24 */
+  .platform-badge {
+    width: 24px; height: 24px;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .platform-badge.shopee { background: #EE4D2D; }
+  .platform-badge.tiktok { background: #000000; }
+
+  /* Table */
+  .ds-table { width: 100%; border-collapse: collapse; }
+  .ds-table thead th {
+    height: 40px;
+    background: #f1f4f4;
+    text-align: left;
+    padding: 0 12px;
+    color: #3f4949;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .ds-table tbody td {
+    height: 48px;
+    padding: 0 12px;
+    font-size: 14px;
+    color: #181c1d;
+    border-bottom: 1px solid #bec8c9;
+    vertical-align: middle;
+  }
+  .ds-table tbody tr:last-child td { border-bottom: 0; }
+  .ds-table tbody tr:hover td { background: #f1f4f4; }
+
+  /* Donut center label container — absolutely positioned over recharts */
+  .donut-wrap { position: relative; }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  /* Make recharts text follow our type scale */
+  .recharts-cartesian-axis-tick text {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 12px;
+    fill: #3f4949;
+  }
+
+  /* Reset table-row background fixed for nicer hover */
+  .ds-table tbody tr { transition: background 80ms; }
+
+  /* Hide horizontal scrollbar nubs on the table at narrow widths */
+  .table-scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useEffect, useRef, useState, useMemo } = React;
+const {
+  ResponsiveContainer,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Area, AreaChart,
+  PieChart, Pie, Cell,
+} = Recharts;
+
+// ────────────────────────────────────────────────────────────────────────────
+// Icon — Lucide UMD wrapper
+// ────────────────────────────────────────────────────────────────────────────
+const Icon = ({ name, size = 20, color = "currentColor", strokeWidth = 2, className = "" }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !window.lucide || !window.lucide.icons[name]) return;
+    ref.current.innerHTML = "";
+    const svg = window.lucide.createElement(window.lucide.icons[name]);
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.setAttribute("stroke", color);
+    svg.setAttribute("stroke-width", strokeWidth);
+    ref.current.appendChild(svg);
+  }, [name, size, color, strokeWidth]);
+  return <span ref={ref} className={"inline-flex shrink-0 " + className} style={{ width: size, height: size, color }} />;
+};
+
+// ────────────────────────────────────────────────────────────────────────────
+// Sidebar
+// ────────────────────────────────────────────────────────────────────────────
+function Sidebar({ active = "Dashboard" }) {
+  const items = [
+    { id: "Dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+    { id: "Pelanggan", label: "Pelanggan", icon: "Users" },
+    { id: "Analisis Produk", label: "Analisis Produk", icon: "BarChart2" },
+    { id: "Import",    label: "Import",    icon: "Upload" },
+    { id: "Follow-Up", label: "Follow-Up", icon: "MessageCircle" },
+    { id: "Pengaturan",label: "Pengaturan",icon: "Settings" },
+  ];
+  return (
+    <aside
+      className="fixed top-0 left-0 h-screen flex flex-col"
+      style={{
+        width: 256,
+        background: "#ffffff",
+        borderRight: "1px solid #bec8c9",
+        zIndex: 20,
+      }}
+    >
+      {/* Brand block */}
+      <div
+        className="flex items-center"
+        style={{ gap: 12, padding: "16px 16px", borderBottom: "1px solid #bec8c9", height: 64 }}
+      >
+        <div
+          className="flex items-center justify-center shrink-0"
+          style={{ width: 40, height: 40, background: "#004f54", borderRadius: 4 }}
+        >
+          <span style={{ color: "#ffffff", fontWeight: 700, fontSize: 22, lineHeight: 1, letterSpacing: "-0.02em" }}>M</span>
+        </div>
+        <div className="flex flex-col" style={{ lineHeight: 1.15 }}>
+          <span className="ds-h2" style={{ color: "#181c1d" }}>MarketPulse</span>
+          <span className="ds-body-sm" style={{ color: "#3f4949" }}>CRM Management</span>
+        </div>
+      </div>
+
+      {/* Nav */}
+      <nav className="flex flex-col" style={{ paddingTop: 8 }}>
+        {items.map((it) => {
+          const isActive = it.id === active;
+          return (
+            <div key={it.id} className={"nav-item" + (isActive ? " active" : "")}>
+              <Icon name={it.icon} size={20} className="nav-icon" color={isActive ? "#01696f" : "#3f4949"} />
+              <span>{it.label}</span>
+            </div>
+          );
+        })}
+      </nav>
+
+      <div style={{ flex: 1 }} />
+
+      {/* Footer micro tag */}
+      <div style={{ padding: "16px", borderTop: "1px solid #bec8c9" }}>
+        <p className="ds-body-sm" style={{ color: "#3f4949" }}>v1.0 · Sinergi Group</p>
+      </div>
+    </aside>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Top header
+// ────────────────────────────────────────────────────────────────────────────
+function NotificationRow({ unread, line1, line2, time }) {
+  return (
+    <div
+      className="flex items-center"
+      style={{
+        height: 64,
+        padding: "0 16px",
+        background: unread ? "#f1f4f4" : "#ffffff",
+        borderBottom: "1px solid #bec8c9",
+        borderLeft: unread ? "3px solid #01696f" : "3px solid transparent",
+        cursor: "pointer",
+        gap: 12,
+      }}
+    >
+      <span
+        className="flex items-center justify-center shrink-0"
+        style={{
+          width: 32, height: 32, borderRadius: 12,
+          background: "#ffdad6",
+          opacity: unread ? 1 : 0.85,
+        }}
+      >
+        <Icon name="Clock" size={16} color="#ba1a1a" />
+      </span>
+      <div className="flex flex-col" style={{ flex: 1, minWidth: 0, lineHeight: 1.3 }}>
+        <span className="ds-body-md" style={{ color: "#181c1d", fontWeight: unread ? 500 : 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {line1}
+        </span>
+        <span className="ds-body-sm" style={{ color: "#3f4949", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 2 }}>
+          {line2} · {time}
+        </span>
+      </div>
+      {unread && (
+        <span
+          className="shrink-0"
+          style={{ width: 8, height: 8, borderRadius: 12, background: "#01696f" }}
+          aria-label="Belum dibaca"
+        />
+      )}
+    </div>
+  );
+}
+
+function NotificationDropdown() {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 48,
+        right: 0,
+        width: 400,
+        background: "#ffffff",
+        border: "1px solid #bec8c9",
+        borderRadius: 2,
+        boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
+        zIndex: 30,
+        overflow: "hidden",
+      }}
+    >
+      {/* Header */}
+      <div
+        className="flex items-center justify-between"
+        style={{ height: 48, padding: "0 16px", borderBottom: "1px solid #bec8c9" }}
+      >
+        <span className="ds-label-md" style={{ color: "#181c1d" }}>Notifikasi</span>
+        <a
+          href="#"
+          className="ds-body-sm"
+          style={{ color: "#004f54", textDecoration: "none", fontWeight: 500 }}
+          onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")}
+          onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}
+        >
+          Tandai semua dibaca
+        </a>
+      </div>
+
+      {/* List */}
+      <div style={{ maxHeight: 320, overflowY: "auto" }}>
+        <NotificationRow
+          unread
+          line1="12 tugas follow-up terlambat hari ini"
+          line2="Termasuk: Paket Terkirim (3), 14 Hari (5), 35 Hari (4)"
+          time="Hari ini, 08:00"
+        />
+        <NotificationRow
+          unread={false}
+          line1="8 tugas follow-up terlambat kemarin"
+          line2="Termasuk: 14 Hari (3), 35 Hari (5)"
+          time="Kemarin, 08:00"
+        />
+      </div>
+
+      {/* Footer */}
+      <a
+        href="/follow-up?tab=perjalanan&status=pending&overdue=true"
+        className="flex items-center justify-center"
+        style={{
+          height: 44,
+          color: "#004f54",
+          fontSize: 12,
+          fontWeight: 500,
+          textDecoration: "none",
+          borderTop: "1px solid #bec8c9",
+          background: "#ffffff",
+        }}
+        onMouseEnter={(e) => (e.currentTarget.style.background = "#f1f4f4")}
+        onMouseLeave={(e) => (e.currentTarget.style.background = "#ffffff")}
+      >
+        Lihat semua notifikasi →
+      </a>
+    </div>
+  );
+}
+
+function TopHeader() {
+  const [isNotificationOpen, setIsNotificationOpen] = useState(true);
+  const hasUnread = true;
+
+  // Close on outside click
+  const wrapRef = useRef(null);
+  useEffect(() => {
+    function onDocClick(e) {
+      if (!wrapRef.current) return;
+      if (!wrapRef.current.contains(e.target)) setIsNotificationOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
+
+  return (
+    <header
+      className="fixed top-0 flex items-center"
+      style={{
+        left: 256, right: 0, height: 64,
+        background: "#ffffff",
+        borderBottom: "1px solid #bec8c9",
+        padding: "0 24px",
+        zIndex: 10,
+        gap: 16,
+      }}
+    >
+      {/* Search */}
+      <div className="relative" style={{ width: 320 }}>
+        <span
+          className="absolute inset-y-0 left-0 flex items-center pointer-events-none"
+          style={{ paddingLeft: 12, color: "#6f797a" }}
+        >
+          <Icon name="Search" size={18} />
+        </span>
+        <input
+          type="text"
+          placeholder="Cari pelanggan, pesanan..."
+          className="ds-input"
+        />
+      </div>
+
+      <div style={{ flex: 1 }} />
+
+      {/* Bell with badge + dropdown */}
+      <div ref={wrapRef} style={{ position: "relative" }}>
+        <button
+          className="icon-btn"
+          aria-label="Notifikasi"
+          onClick={() => setIsNotificationOpen((v) => !v)}
+          style={{ position: "relative", background: isNotificationOpen ? "#ebeeee" : undefined }}
+        >
+          <Icon name="Bell" size={20} />
+          {hasUnread && (
+            <span
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                top: 8,
+                right: 8,
+                width: 8,
+                height: 8,
+                borderRadius: 12,
+                background: "#ba1a1a",
+                boxShadow: "0 0 0 2px #ffffff",
+              }}
+            />
+          )}
+        </button>
+        {isNotificationOpen && <NotificationDropdown />}
+      </div>
+
+      <button className="icon-btn" aria-label="Pengaturan">
+        <Icon name="Settings" size={20} />
+      </button>
+      <button className="icon-btn" aria-label="Bantuan">
+        <Icon name="HelpCircle" size={20} />
+      </button>
+      <div
+        className="flex items-center justify-center"
+        style={{
+          width: 40, height: 40,
+          borderRadius: 12,
+          background: "#97e6ec",
+          color: "#01696f",
+          fontWeight: 600,
+          fontSize: 14,
+          marginLeft: 4,
+        }}
+        title="Fitri Amelia"
+      >
+        FA
+      </div>
+    </header>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// KPI card
+// ────────────────────────────────────────────────────────────────────────────
+function KpiCard({ label, icon, value, delta, positive = true }) {
+  return (
+    <div className="ds-card" style={{ padding: 20 }}>
+      <div className="flex items-start justify-between">
+        <span className="ds-label-sm" style={{ color: "#3f4949", textTransform: "uppercase" }}>{label}</span>
+        <span
+          className="flex items-center justify-center shrink-0"
+          style={{ width: 32, height: 32, background: "#e6f7f8", borderRadius: 2 }}
+        >
+          <Icon name={icon} size={18} color="#01696f" />
+        </span>
+      </div>
+      <div className="ds-display" style={{ color: "#181c1d", marginTop: 8 }}>{value}</div>
+      <div className="flex items-center" style={{ gap: 6, marginTop: 4 }}>
+        <Icon
+          name={positive ? "TriangleAlert" /* placeholder swap below */ : "TriangleAlert"}
+          size={0}
+        />
+        {/* Inline triangle via SVG so we don't need a special icon */}
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+          {positive
+            ? <polygon points="5,1 9,9 1,9" fill="#15803d" />
+            : <polygon points="1,1 9,1 5,9" fill="#ba1a1a" />}
+        </svg>
+        <span className="ds-body-sm" style={{ color: positive ? "#15803d" : "#ba1a1a", fontWeight: 500 }}>
+          {delta}
+        </span>
+        <span className="ds-body-sm" style={{ color: "#3f4949" }}>dari bulan lalu</span>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Revenue line chart
+// ────────────────────────────────────────────────────────────────────────────
+const revenueData = [
+  { month: "Des", value: 312 },
+  { month: "Jan", value: 358 },
+  { month: "Feb", value: 401 },
+  { month: "Mar", value: 387 },
+  { month: "Apr", value: 442 },
+  { month: "Mei", value: 487 },
+];
+
+function RevenueChart() {
+  return (
+    <div style={{ width: "100%", height: 280 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={revenueData} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+          <defs>
+            <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stopColor="#004f54" stopOpacity={0.18} />
+              <stop offset="100%" stopColor="#004f54" stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid stroke="#bec8c9" strokeOpacity={0.5} vertical={false} />
+          <XAxis
+            dataKey="month"
+            axisLine={false}
+            tickLine={false}
+            tick={{ fill: "#3f4949", fontSize: 12 }}
+            dy={6}
+          />
+          <YAxis
+            axisLine={false}
+            tickLine={false}
+            tick={{ fill: "#3f4949", fontSize: 12 }}
+            tickFormatter={(v) => `Rp ${v}jt`}
+            width={80}
+          />
+          <Tooltip
+            cursor={{ stroke: "#bec8c9", strokeWidth: 1 }}
+            contentStyle={{
+              background: "#ffffff",
+              border: "1px solid #bec8c9",
+              borderRadius: 2,
+              fontSize: 12,
+              padding: "6px 10px",
+            }}
+            labelStyle={{ color: "#3f4949", fontWeight: 500 }}
+            formatter={(v) => [`Rp ${v}jt`, "Pendapatan"]}
+          />
+          <Area
+            type="monotone"
+            dataKey="value"
+            stroke="#004f54"
+            strokeWidth={2}
+            fill="url(#revFill)"
+            dot={{ r: 4, fill: "#004f54", stroke: "#ffffff", strokeWidth: 2 }}
+            activeDot={{ r: 6, fill: "#004f54", stroke: "#ffffff", strokeWidth: 2 }}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Donut
+// ────────────────────────────────────────────────────────────────────────────
+const platformData = [
+  { name: "Shopee", value: 62, color: "#EE4D2D" },
+  { name: "TikTok", value: 38, color: "#000000" },
+];
+
+function PlatformDonut() {
+  return (
+    <div className="donut-wrap" style={{ width: "100%", height: 200 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={platformData}
+            dataKey="value"
+            innerRadius={60}
+            outerRadius={96}
+            startAngle={90}
+            endAngle={-270}
+            stroke="none"
+            isAnimationActive={false}
+          >
+            {platformData.map((d) => <Cell key={d.name} fill={d.color} />)}
+          </Pie>
+        </PieChart>
+      </ResponsiveContainer>
+      <div className="donut-center">
+        <span className="ds-body-sm" style={{ color: "#3f4949" }}>Total</span>
+        <span className="ds-h1" style={{ color: "#181c1d" }}>1.842</span>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Orders table
+// ────────────────────────────────────────────────────────────────────────────
+const orders = [
+  { id: "SP-240518-4827", name: "Siti Nuraini",     masked: "siti_n***",    platform: "shopee", amount: "Rp 285.000",   date: "18 Mei", stage: "vip" },
+  { id: "TT-240518-1192", name: "Budi Hartono",     masked: "budi.h***",    platform: "tiktok", amount: "Rp 1.250.000", date: "18 Mei", stage: "vip" },
+  { id: "SP-240518-4814", name: "Dewi Lestari",     masked: "dewi_l***",    platform: "shopee", amount: "Rp 425.000",   date: "18 Mei", stage: "repeat" },
+  { id: "TT-240518-1186", name: "Ahmad Fauzi",      masked: "ahmad_f***",   platform: "tiktok", amount: "Rp 178.000",   date: "18 Mei", stage: "new" },
+  { id: "SP-240517-4798", name: "Ratna Sari",       masked: "ratnasr***",   platform: "shopee", amount: "Rp 612.500",   date: "17 Mei", stage: "repeat" },
+  { id: "TT-240517-1175", name: "Indra Wijaya",     masked: "indra_w***",   platform: "tiktok", amount: "Rp 89.000",    date: "17 Mei", stage: "new" },
+  { id: "SP-240517-4781", name: "Maya Anggraini",   masked: "maya_a***",    platform: "shopee", amount: "Rp 1.875.000", date: "17 Mei", stage: "vip" },
+  { id: "TT-240517-1168", name: "Reza Pratama",     masked: "reza_p***",    platform: "tiktok", amount: "Rp 320.000",   date: "17 Mei", stage: "repeat" },
+  { id: "SP-240516-4763", name: "Linda Kusuma",     masked: "linda_k***",   platform: "shopee", amount: "Rp 540.000",   date: "16 Mei", stage: "repeat" },
+  { id: "TT-240516-1154", name: "Andi Permana",     masked: "andi_p***",    platform: "tiktok", amount: "Rp 215.000",   date: "16 Mei", stage: "new" },
+];
+
+const stagePill = {
+  new:    { cls: "pill pill-new",    label: "New" },
+  repeat: { cls: "pill pill-repeat", label: "Repeat" },
+  vip:    { cls: "pill pill-vip",    label: "VIP" },
+  atrisk: { cls: "pill pill-atrisk", label: "At Risk" },
+  lost:   { cls: "pill pill-lost",   label: "Lost" },
+};
+
+function OrdersTable() {
+  return (
+    <div className="ds-card" style={{ padding: 0 }}>
+      <div
+        className="flex items-center justify-between"
+        style={{ padding: "20px 20px 16px 20px" }}
+      >
+        <h3 className="ds-h2" style={{ color: "#181c1d" }}>10 Pesanan Terbaru</h3>
+        <a
+          href="#"
+          className="ds-body-sm flex items-center"
+          style={{ color: "#004f54", textDecoration: "none", fontWeight: 500, gap: 4 }}
+          onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")}
+          onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}
+        >
+          Lihat semua <Icon name="ArrowRight" size={14} color="#004f54" />
+        </a>
+      </div>
+      <div className="table-scroll">
+        <table className="ds-table">
+          <thead>
+            <tr>
+              <th>No. Pesanan</th>
+              <th>Pelanggan</th>
+              <th>Platform</th>
+              <th style={{ textAlign: "right" }}>Jumlah</th>
+              <th>Tanggal</th>
+              <th>Stage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map((o) => (
+              <tr key={o.id}>
+                <td style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 13, color: "#3f4949" }}>{o.id}</td>
+                <td>
+                  <div className="flex flex-col" style={{ lineHeight: 1.25 }}>
+                    <span style={{ color: "#181c1d", fontWeight: 500 }}>{o.name}</span>
+                    <span className="ds-body-sm" style={{ color: "#3f4949" }}>{o.masked}</span>
+                  </div>
+                </td>
+                <td>
+                  <span className={"platform-badge " + o.platform}>{o.platform === "shopee" ? "S" : "T"}</span>
+                </td>
+                <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{o.amount}</td>
+                <td style={{ color: "#3f4949" }}>{o.date}</td>
+                <td>
+                  <span className={stagePill[o.stage].cls}>{stagePill[o.stage].label}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Top customers
+// ────────────────────────────────────────────────────────────────────────────
+const topCustomers = [
+  { rank: 1, name: "Siti Nuraini",     initials: "SN", stage: "vip",    spend: "Rp 18.7jt" },
+  { rank: 2, name: "Budi Hartono",     initials: "BH", stage: "vip",    spend: "Rp 14.2jt" },
+  { rank: 3, name: "Dewi Lestari",     initials: "DL", stage: "vip",    spend: "Rp 11.8jt" },
+  { rank: 4, name: "Ahmad Fauzi",      initials: "AF", stage: "vip",    spend: "Rp 9.4jt"  },
+  { rank: 5, name: "Maya Anggraini",   initials: "MA", stage: "repeat", spend: "Rp 8.1jt"  },
+];
+
+function TopCustomers() {
+  return (
+    <div className="ds-card" style={{ padding: 20 }}>
+      <h3 className="ds-h2" style={{ color: "#181c1d" }}>Top 5 Pelanggan</h3>
+      <div style={{ marginTop: 16 }}>
+        {topCustomers.map((c) => (
+          <div
+            key={c.rank}
+            className="flex items-center"
+            style={{ height: 56, gap: 12 }}
+          >
+            <span
+              className="ds-label-sm shrink-0"
+              style={{ color: "#3f4949", width: 16, textAlign: "center" }}
+            >
+              {c.rank}
+            </span>
+            <span
+              className="flex items-center justify-center shrink-0"
+              style={{
+                width: 36, height: 36, borderRadius: 12,
+                background: "#97e6ec", color: "#01696f",
+                fontWeight: 600, fontSize: 13,
+              }}
+            >
+              {c.initials}
+            </span>
+            <div className="flex flex-col" style={{ flex: 1, minWidth: 0, lineHeight: 1.2 }}>
+              <span className="ds-body-md" style={{ color: "#181c1d", fontWeight: 500 }}>{c.name}</span>
+              <span style={{ marginTop: 4 }}>
+                <span className={stagePill[c.stage].cls}>{stagePill[c.stage].label}</span>
+              </span>
+            </div>
+            <span className="ds-label-md" style={{ color: "#181c1d", fontVariantNumeric: "tabular-nums" }}>
+              {c.spend}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Page header
+// ────────────────────────────────────────────────────────────────────────────
+function PageHeader() {
+  return (
+    <div className="flex items-start justify-between" style={{ gap: 16 }}>
+      <div>
+        <h1 className="ds-h1" style={{ color: "#181c1d" }}>Dashboard</h1>
+        <p className="ds-body-md" style={{ color: "#3f4949", marginTop: 4 }}>
+          Ringkasan performa bulan ini
+        </p>
+      </div>
+      <button
+        type="button"
+        className="flex items-center"
+        style={{
+          height: 36,
+          padding: "0 12px",
+          background: "#ffffff",
+          border: "1px solid #bec8c9",
+          borderRadius: 2,
+          color: "#181c1d",
+          fontSize: 14,
+          fontWeight: 500,
+          gap: 8,
+          cursor: "pointer",
+        }}
+      >
+        <Icon name="Calendar" size={16} color="#3f4949" />
+        <span>Mei 2026</span>
+        <Icon name="ChevronDown" size={16} color="#3f4949" />
+      </button>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Page
+// ────────────────────────────────────────────────────────────────────────────
+function App() {
+  return (
+    <div>
+      <Sidebar active="Dashboard" />
+      <TopHeader />
+      <main
+        style={{
+          marginLeft: 256,
+          paddingTop: 64,
+        }}
+      >
+        <div style={{ padding: 24 }}>
+          <PageHeader />
+
+          {/* KPI grid */}
+          <div
+            className="grid"
+            style={{
+              gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+              gap: 16,
+              marginTop: 24,
+            }}
+          >
+            <KpiCard label="TOTAL PELANGGAN" icon="Users"       value="4.287"      delta="+12.4%" positive />
+            <KpiCard label="TOTAL PESANAN"   icon="ShoppingBag" value="1.842"      delta="+8.7%"  positive />
+            <KpiCard label="TOTAL PENDAPATAN" icon="Wallet"     value="Rp 487,3jt" delta="+15.2%" positive />
+            <KpiCard label="PELANGGAN REPEAT" icon="Repeat"     value="1.124"      delta="+5.1%"  positive />
+          </div>
+
+          {/* Main grid */}
+          <div
+            className="grid"
+            style={{
+              gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
+              gap: 16,
+              marginTop: 24,
+            }}
+          >
+            {/* Left column */}
+            <div style={{ gridColumn: "span 8 / span 8" }}>
+              <div className="ds-card" style={{ padding: 20 }}>
+                <div className="flex items-center justify-between">
+                  <h3 className="ds-h2" style={{ color: "#181c1d" }}>Pendapatan 6 Bulan Terakhir</h3>
+                  <div className="flex items-center" style={{ gap: 8 }}>
+                    <span style={{ width: 10, height: 10, borderRadius: 2, background: "#004f54", display: "inline-block" }} />
+                    <span className="ds-body-sm" style={{ color: "#3f4949" }}>Pendapatan</span>
+                  </div>
+                </div>
+                <div style={{ marginTop: 16 }}>
+                  <RevenueChart />
+                </div>
+              </div>
+
+              <div style={{ marginTop: 16 }}>
+                <OrdersTable />
+              </div>
+            </div>
+
+            {/* Right column */}
+            <div style={{ gridColumn: "span 4 / span 4" }}>
+              <div className="ds-card" style={{ padding: 20 }}>
+                <h3 className="ds-h2" style={{ color: "#181c1d" }}>Distribusi Platform</h3>
+                <div style={{ marginTop: 16 }}>
+                  <PlatformDonut />
+                </div>
+                <div className="flex flex-col" style={{ marginTop: 16, gap: 12 }}>
+                  {platformData.map((p) => (
+                    <div key={p.name} className="flex items-center justify-between">
+                      <div className="flex items-center" style={{ gap: 10 }}>
+                        <span style={{ width: 12, height: 12, background: p.color, borderRadius: 2 }} />
+                        <span className="ds-body-md" style={{ color: "#181c1d" }}>{p.name}</span>
+                      </div>
+                      <span className="ds-label-md" style={{ color: "#181c1d", fontVariantNumeric: "tabular-nums" }}>{p.value}%</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ marginTop: 16 }}>
+                <TopCustomers />
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

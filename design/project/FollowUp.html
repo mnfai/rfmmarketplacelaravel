@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MarketPulse CRM — Follow Up</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="followup-data-v2.js"></script>
+<style>
+  html, body, #root { height: 100%; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f7fafa; color: #181c1d; }
+
+  .ds-h1       { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .ds-h2       { font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .ds-body-md  { font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .ds-body-sm  { font-size: 12px; font-weight: 400; line-height: 1.5; }
+  .ds-label-md { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .ds-label-sm { font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; }
+  .mono        { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+  .ds-card { background: #ffffff; border: 1px solid #bec8c9; border-radius: 2px; }
+
+  .top-search {
+    height: 40px; background: #ebeeee; border: 0; border-radius: 2px;
+    padding: 0 12px 0 40px; font-size: 14px; color: #181c1d; width: 100%; outline: none;
+  }
+  .top-search::placeholder { color: #6f797a; }
+  .top-search:focus { box-shadow: inset 0 0 0 2px #004f54; background: #ffffff; }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 2px; color: #3f4949; cursor: pointer; transition: background 120ms;
+  }
+  .icon-btn:hover { background: #f1f4f4; }
+
+  .nav-item {
+    height: 48px; display: flex; align-items: center; gap: 12px;
+    padding: 0 16px; color: #181c1d; font-size: 14px; font-weight: 500;
+    cursor: pointer; border-left: 4px solid transparent; padding-left: 12px;
+    transition: background 120ms;
+  }
+  .nav-item:hover { background: #f1f4f4; }
+  .nav-item.active { background: #f1f4f4; color: #01696f; border-left-color: #01696f; }
+
+  /* Platform badge */
+  .platform-badge {
+    width: 24px; height: 24px; border-radius: 2px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #ffffff; font-weight: 700; font-size: 13px; line-height: 1;
+  }
+  .platform-badge.shopee { background: #EE4D2D; }
+  .platform-badge.tiktok { background: #000000; }
+  .platform-badge.sm { width: 20px; height: 20px; font-size: 11px; }
+
+  /* Pills */
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 10px; border-radius: 2px;
+    font-size: 12px; font-weight: 600; line-height: 1;
+    letter-spacing: 0.02em; white-space: nowrap;
+  }
+
+  /* Tab bar */
+  .tab-bar { display: flex; align-items: stretch; border-bottom: 1px solid #bec8c9; }
+  .tab {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 44px; padding: 0 16px;
+    font-size: 14px; font-weight: 500;
+    color: #3f4949; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 120ms;
+  }
+  .tab:hover { color: #181c1d; }
+  .tab.active {
+    color: #004f54;
+    border-bottom-color: #01696f;
+    font-weight: 600;
+  }
+  .tab-badge {
+    display: inline-flex; align-items: center;
+    height: 20px; padding: 0 8px;
+    border-radius: 12px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  /* Filter controls */
+  .ds-select {
+    height: 36px; background: #ffffff; border: 1px solid #bec8c9;
+    border-radius: 2px; padding: 0 32px 0 12px;
+    font-size: 14px; font-weight: 500; color: #181c1d;
+    appearance: none; -webkit-appearance: none;
+    cursor: pointer; outline: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233f4949' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px;
+  }
+  .ds-select:focus { border-color: #004f54; box-shadow: inset 0 0 0 1px #004f54; }
+
+  .ds-input-search {
+    height: 36px; background: #ebeeee; border: 0; border-radius: 2px;
+    padding: 0 12px 0 36px; font-size: 14px; color: #181c1d; width: 100%; outline: none;
+  }
+  .ds-input-search::placeholder { color: #6f797a; }
+  .ds-input-search:focus { box-shadow: inset 0 0 0 2px #004f54; background: #ffffff; }
+
+  .ds-btn-primary {
+    height: 36px; padding: 0 20px;
+    background: #004f54; color: #ffffff;
+    font-size: 14px; font-weight: 500;
+    border: 0; border-radius: 2px; cursor: pointer;
+    transition: background 120ms;
+  }
+  .ds-btn-primary:hover { background: #01696f; }
+
+  .ds-btn-link {
+    height: 36px; padding: 0 8px;
+    background: transparent; color: #3f4949;
+    font-size: 14px; font-weight: 500;
+    border: 0; cursor: pointer;
+  }
+  .ds-btn-link:hover { color: #181c1d; text-decoration: underline; }
+
+  .date-range-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 36px; padding: 0 12px;
+    background: #ffffff; border: 1px solid #bec8c9; border-radius: 2px;
+    font-size: 14px; font-weight: 500; color: #181c1d;
+    cursor: pointer;
+  }
+  .date-range-btn:hover { border-color: #6f797a; }
+
+  /* Top spender toggle (checkbox button) */
+  .top-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 36px; padding: 0 12px;
+    background: #ffffff; border: 1px solid #bec8c9; border-radius: 2px;
+    font-size: 14px; font-weight: 500; color: #181c1d;
+    cursor: pointer; user-select: none;
+  }
+  .top-toggle .box {
+    width: 16px; height: 16px;
+    border: 1.5px solid #6f797a; border-radius: 2px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #ffffff;
+  }
+  .top-toggle.is-active .box { background: #004f54; border-color: #004f54; }
+  .top-toggle.is-active .box::after {
+    content: ""; width: 10px; height: 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>");
+    background-size: contain; background-repeat: no-repeat;
+  }
+
+  /* Bulk bar */
+  .bulk-bar {
+    height: 44px;
+    background: #01696f;
+    color: #97e6ec;
+    border-radius: 2px;
+    padding: 0 16px;
+    display: flex; align-items: center;
+    gap: 12px;
+  }
+  .bulk-bar .inline-select {
+    height: 32px;
+    padding: 0 28px 0 12px;
+    background: #ffffff;
+    color: #181c1d;
+    border: 0; border-radius: 2px;
+    font-size: 14px; font-weight: 500;
+    appearance: none; -webkit-appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233f4949' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 14px;
+  }
+  .bulk-bar-apply {
+    height: 32px; padding: 0 14px;
+    background: #ffffff; color: #004f54;
+    border: 0; border-radius: 2px;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+  }
+  .bulk-bar-cancel {
+    background: transparent; color: #97e6ec;
+    font-size: 14px; font-weight: 500;
+    border: 0; cursor: pointer; padding: 0 4px;
+  }
+  .bulk-bar-cancel:hover { text-decoration: underline; }
+
+  /* Table */
+  .ds-table { width: 100%; border-collapse: collapse; min-width: 1300px; }
+  .ds-table thead th {
+    height: 40px; background: #f1f4f4; text-align: left;
+    padding: 0 12px; color: #3f4949;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; white-space: nowrap; user-select: none;
+  }
+  .ds-table tbody td {
+    height: 60px; padding: 0 12px;
+    font-size: 14px; color: #181c1d;
+    border-bottom: 1px solid #bec8c9; vertical-align: middle;
+  }
+  .ds-table tbody tr { transition: background 80ms; }
+  .ds-table tbody tr:hover td { background: #f1f4f4; }
+  .ds-table tbody tr.is-selected td { background: #f1f4f4; }
+  .ds-table tbody tr.is-muted td { background: #f7fafa; color: #3f4949; }
+  .ds-table tbody tr.is-highlighted td { box-shadow: inset 2px 0 0 #01696f; }
+  .ds-table tbody tr:last-child td { border-bottom: 0; }
+
+  .ds-checkbox {
+    appearance: none; -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border: 1.5px solid #6f797a;
+    border-radius: 2px;
+    background: #ffffff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    transition: background 120ms, border-color 120ms;
+    vertical-align: middle;
+  }
+  .ds-checkbox:checked { background: #004f54; border-color: #004f54; }
+  .ds-checkbox:checked::after {
+    content: "";
+    width: 10px; height: 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>");
+    background-size: contain; background-repeat: no-repeat;
+  }
+  .ds-checkbox:indeterminate { background: #004f54; border-color: #004f54; }
+  .ds-checkbox:indeterminate::after {
+    content: ""; width: 10px; height: 2px; background: #ffffff;
+  }
+
+  /* Status pill button */
+  .status-pill {
+    height: 28px;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 0 8px 0 12px;
+    border-radius: 2px;
+    font-size: 12px; font-weight: 600; line-height: 1;
+    letter-spacing: 0.02em; white-space: nowrap;
+    cursor: pointer; border: 0; user-select: none;
+  }
+  .status-pill.is-hover { outline: 2px solid rgba(0,79,84,0.35); outline-offset: 1px; }
+
+  .status-menu {
+    position: absolute; z-index: 30;
+    min-width: 200px;
+    background: #ffffff;
+    border: 1px solid #bec8c9;
+    border-radius: 2px;
+    box-shadow: 0 4px 16px rgba(24,28,29,0.10);
+    padding: 4px 0;
+  }
+  .status-menu-row {
+    height: 36px; display: flex; align-items: center;
+    padding: 0 12px; gap: 10px;
+    font-size: 14px; color: #181c1d; cursor: pointer;
+  }
+  .status-menu-row:hover { background: #f1f4f4; }
+  .status-menu-row.is-selected { background: #f1f4f4; }
+  .status-menu-dot { width: 10px; height: 10px; border-radius: 12px; flex-shrink: 0; }
+
+  /* Inline catatan */
+  .note-input {
+    width: 100%; height: 32px;
+    background: #ebeeee;
+    border: 1px solid transparent; border-radius: 2px;
+    padding: 0 10px;
+    font-size: 13px; color: #181c1d; outline: none;
+  }
+  .note-input::placeholder { color: #6f797a; font-style: italic; font-size: 12px; }
+  .note-input:hover { background: #e6e9e9; }
+  .note-input:focus { background: #ffffff; border-color: #004f54; box-shadow: inset 0 0 0 1px #004f54; }
+
+  /* Chat button — platform-coloured badge + "Chat" */
+  .chat-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 32px; padding: 0 12px 0 6px;
+    background: #ffffff;
+    border: 1px solid #bec8c9; border-radius: 2px;
+    font-size: 13px; font-weight: 500; color: #181c1d;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 120ms;
+  }
+  .chat-btn:hover { background: #f1f4f4; }
+  .chat-btn .platform-badge { width: 20px; height: 20px; font-size: 11px; }
+
+  /* Saved indicator */
+  @keyframes saved-fade {
+    0%   { opacity: 0; transform: translateX(-4px); }
+    15%  { opacity: 1; transform: translateX(0); }
+    70%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  .saved-toast {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: #6f797a; font-size: 12px; font-weight: 500;
+    margin-left: 8px;
+    animation: saved-fade 3.6s ease-in 0.2s forwards;
+  }
+
+  /* Pagination */
+  .page-btn {
+    width: 32px; height: 32px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #ffffff; border: 1px solid #bec8c9; border-radius: 2px;
+    color: #181c1d; font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+  .page-btn:hover:not(:disabled):not(.active) { background: #f1f4f4; }
+  .page-btn.active { background: #004f54; border-color: #004f54; color: #ffffff; }
+  .page-btn:disabled { color: #bec8c9; cursor: not-allowed; }
+  .page-ellipsis {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 32px; color: #6f797a; font-size: 14px;
+  }
+
+  /* Misc */
+  .truncate-product {
+    display: inline-block; max-width: 220px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+  .table-scroll { overflow-x: auto; }
+
+  /* Design annotation banner between Tab 1 and Tab 2 specimens */
+  .spec-banner {
+    display: flex; align-items: center; gap: 12px;
+    margin: 48px 0 16px;
+    padding: 12px 16px;
+    background: #2d3131; color: #f7fafa;
+    border-radius: 2px;
+    font-size: 13px; font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .spec-banner .dot {
+    width: 8px; height: 8px; border-radius: 12px; background: #85d3da;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useEffect, useRef, useState, useLayoutEffect } = React;
+
+const JOURNEY_ROWS      = window.JOURNEY_ROWS;
+const TOUCHPOINTS       = window.TOUCHPOINTS;
+const JOURNEY_STATUSES  = window.JOURNEY_STATUSES;
+const SEGMENT_ROWS      = window.SEGMENT_ROWS;
+const SEGMENTS          = window.SEGMENTS;
+const CONTACT_STATUSES  = window.CONTACT_STATUSES;
+const RFM_DIGIT_COLOR   = window.RFM_DIGIT_COLOR;
+
+const JOURNEY_STATUS_BY_ID = Object.fromEntries(JOURNEY_STATUSES.map((s) => [s.id, s]));
+const CONTACT_STATUS_BY_ID = Object.fromEntries(CONTACT_STATUSES.map((s) => [s.id, s]));
+
+// ── Lucide wrapper ───────────────────────────────────────────────────────
+const Icon = ({ name, size = 20, color = "currentColor", strokeWidth = 2, className = "" }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !window.lucide || !window.lucide.icons[name]) return;
+    ref.current.innerHTML = "";
+    const svg = window.lucide.createElement(window.lucide.icons[name]);
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.setAttribute("stroke", color);
+    svg.setAttribute("stroke-width", strokeWidth);
+    ref.current.appendChild(svg);
+  }, [name, size, color, strokeWidth]);
+  return <span ref={ref} className={"inline-flex shrink-0 " + className} style={{ width: size, height: size, color }} />;
+};
+
+// ── Sidebar / Header (shared chrome) ────────────────────────────────────
+function Sidebar({ active = "Follow-Up" }) {
+  const items = [
+    { id: "Dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+    { id: "Pelanggan", label: "Pelanggan", icon: "Users" },
+    { id: "Analisis Produk", label: "Analisis Produk", icon: "BarChart2" },
+    { id: "Import",    label: "Import",    icon: "Upload" },
+    { id: "Follow-Up", label: "Follow-Up", icon: "MessageCircle" },
+    { id: "Pengaturan",label: "Pengaturan",icon: "Settings" },
+  ];
+  return (
+    <aside
+      className="fixed top-0 left-0 h-screen flex flex-col"
+      style={{ width: 256, background: "#ffffff", borderRight: "1px solid #bec8c9", zIndex: 20 }}
+    >
+      <div
+        className="flex items-center"
+        style={{ gap: 12, padding: "16px", borderBottom: "1px solid #bec8c9", height: 64 }}
+      >
+        <div className="flex items-center justify-center shrink-0"
+          style={{ width: 40, height: 40, background: "#004f54", borderRadius: 4 }}>
+          <span style={{ color: "#ffffff", fontWeight: 700, fontSize: 22, lineHeight: 1, letterSpacing: "-0.02em" }}>M</span>
+        </div>
+        <div className="flex flex-col" style={{ lineHeight: 1.15 }}>
+          <span className="ds-h2" style={{ color: "#181c1d" }}>MarketPulse</span>
+          <span className="ds-body-sm" style={{ color: "#3f4949" }}>CRM Management</span>
+        </div>
+      </div>
+      <nav className="flex flex-col" style={{ paddingTop: 8 }}>
+        {items.map((it) => {
+          const isActive = it.id === active;
+          return (
+            <div key={it.id} className={"nav-item" + (isActive ? " active" : "")}>
+              <Icon name={it.icon} size={20} color={isActive ? "#01696f" : "#3f4949"} />
+              <span>{it.label}</span>
+            </div>
+          );
+        })}
+      </nav>
+      <div style={{ flex: 1 }} />
+      <div style={{ padding: "16px", borderTop: "1px solid #bec8c9" }}>
+        <p className="ds-body-sm" style={{ color: "#3f4949" }}>v1.0 · Sinergi Group</p>
+      </div>
+    </aside>
+  );
+}
+
+function TopHeader() {
+  return (
+    <header
+      className="fixed top-0 flex items-center"
+      style={{
+        left: 256, right: 0, height: 64,
+        background: "#ffffff", borderBottom: "1px solid #bec8c9",
+        padding: "0 24px", zIndex: 10, gap: 16,
+      }}
+    >
+      <div className="relative" style={{ width: 320 }}>
+        <span className="absolute inset-y-0 left-0 flex items-center pointer-events-none"
+          style={{ paddingLeft: 12, color: "#6f797a" }}>
+          <Icon name="Search" size={18} />
+        </span>
+        <input type="text" placeholder="Cari pelanggan, pesanan..." className="top-search" />
+      </div>
+      <div style={{ flex: 1 }} />
+      <button className="icon-btn" aria-label="Notifikasi"><Icon name="Bell" size={20} /></button>
+      <button className="icon-btn" aria-label="Pengaturan"><Icon name="Settings" size={20} /></button>
+      <button className="icon-btn" aria-label="Bantuan"><Icon name="HelpCircle" size={20} /></button>
+      <div className="flex items-center justify-center"
+        style={{ width: 40, height: 40, borderRadius: 12, background: "#97e6ec", color: "#01696f", fontWeight: 600, fontSize: 14, marginLeft: 4 }}
+        title="Fitri Amelia">FA</div>
+    </header>
+  );
+}
+
+// ── Tab bar ─────────────────────────────────────────────────────────────
+function TabBar({ active, onChange }) {
+  const tabs = [
+    { id: "journey", label: "Perjalanan Pesanan", badge: { text: "127 pending",   bg: "#ffdad6", color: "#93000a" } },
+    { id: "segment", label: "Segmen Pelanggan",   badge: { text: "43 Champions", bg: "#fef3c7", color: "#92400e" } },
+  ];
+  return (
+    <div className="tab-bar">
+      {tabs.map((t) => (
+        <div
+          key={t.id}
+          className={"tab" + (active === t.id ? " active" : "")}
+          onClick={() => onChange && onChange(t.id)}
+        >
+          <span>{t.label}</span>
+          <span className="tab-badge" style={{ background: t.badge.bg, color: t.badge.color }}>
+            {t.badge.text}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Shared: status pill + menu ─────────────────────────────────────────
+function StatusPill({ status, open, onOpen, hover }) {
+  return (
+    <button
+      className={"status-pill" + (hover ? " is-hover" : "")}
+      style={{ background: status.bg, color: status.color }}
+      onClick={onOpen}
+    >
+      <span>{status.label}</span>
+      <Icon name="ChevronDown" size={12} color={status.color} className="status-chev" />
+    </button>
+  );
+}
+
+function StatusMenu({ options, selectedId, onSelect, style }) {
+  return (
+    <div className="status-menu" style={style}>
+      {options.map((s) => (
+        <div
+          key={s.id}
+          className={"status-menu-row" + (s.id === selectedId ? " is-selected" : "")}
+          onClick={() => onSelect(s.id)}
+        >
+          <span className="status-menu-dot" style={{ background: s.dot }} />
+          <span>{s.label}</span>
+          {s.id === selectedId && (
+            <span style={{ marginLeft: "auto" }}>
+              <Icon name="Check" size={16} color="#004f54" />
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Shared: chat button ─────────────────────────────────────────────────
+function ChatButton({ platform }) {
+  return (
+    <a
+      href="#"
+      className="chat-btn"
+      onClick={(e) => e.preventDefault()}
+      title={platform === "shopee" ? "Buka Shopee Chat" : "Buka TikTok Shop Chat"}
+    >
+      <span className={"platform-badge " + platform}>{platform === "shopee" ? "S" : "T"}</span>
+      <span>Chat</span>
+      <Icon name="ExternalLink" size={12} color="#6f797a" />
+    </a>
+  );
+}
+
+// ── Pagination ──────────────────────────────────────────────────────────
+function Pagination({ from, to, total, unit, pageCount = 9, current = 1 }) {
+  return (
+    <div className="flex items-center justify-between" style={{ marginTop: 16 }}>
+      <span className="ds-body-sm" style={{ color: "#3f4949" }}>
+        Menampilkan <span style={{ color: "#181c1d", fontWeight: 500 }}>{from}–{to}</span> dari{" "}
+        <span style={{ color: "#181c1d", fontWeight: 500 }}>{total.toLocaleString("id-ID")}</span> {unit}
+      </span>
+      <div className="flex items-center" style={{ gap: 6 }}>
+        <button className="page-btn" disabled={current === 1} aria-label="Sebelumnya">
+          <Icon name="ChevronLeft" size={16} color={current === 1 ? "#bec8c9" : "#181c1d"} />
+        </button>
+        {[1, 2, 3].map((n) => (
+          <button key={n} className={"page-btn" + (n === current ? " active" : "")}>{n}</button>
+        ))}
+        <span className="page-ellipsis">…</span>
+        <button className="page-btn">{pageCount}</button>
+        <button className="page-btn" aria-label="Selanjutnya">
+          <Icon name="ChevronRight" size={16} color="#181c1d" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// TAB 1 — Perjalanan Pesanan
+// ════════════════════════════════════════════════════════════════════════
+
+function JourneyFilters() {
+  return (
+    <div
+      className="ds-card flex items-center"
+      style={{ height: 56, padding: "0 16px", gap: 12, marginTop: 16 }}
+    >
+      <select className="ds-select" style={{ width: 140 }} defaultValue="all">
+        <option value="all">Semua Platform</option>
+        <option>Shopee</option>
+        <option>TikTok Shop</option>
+      </select>
+      <select className="ds-select" style={{ width: 200 }} defaultValue="all">
+        <option value="all">Semua Touchpoint</option>
+        <option>📦 Paket Terkirim</option>
+        <option>🕐 14 Hari Setelah Terima</option>
+        <option>🔁 35 Hari Setelah Terima</option>
+      </select>
+      <select className="ds-select" style={{ width: 160 }} defaultValue="pending">
+        <option value="all">Semua Status</option>
+        <option value="pending">Pending</option>
+        <option value="selesai">Selesai</option>
+        <option value="dilewati">Dilewati</option>
+      </select>
+      <button className="date-range-btn" type="button" style={{ width: 200 }}>
+        <Icon name="Calendar" size={16} color="#3f4949" />
+        <span>01 — 18 Mei 2026</span>
+        <Icon name="ChevronDown" size={14} color="#3f4949" />
+      </button>
+      <div className="relative" style={{ flex: 1, minWidth: 200 }}>
+        <span className="absolute inset-y-0 left-0 flex items-center pointer-events-none"
+          style={{ paddingLeft: 12, color: "#6f797a" }}>
+          <Icon name="Search" size={16} />
+        </span>
+        <input className="ds-input-search" placeholder="Cari nama pelanggan atau produk..." />
+      </div>
+      <button className="ds-btn-primary">Terapkan</button>
+      <button className="ds-btn-link">Reset</button>
+    </div>
+  );
+}
+
+function BulkActionBar({ count }) {
+  return (
+    <div className="bulk-bar" style={{ marginTop: 8 }}>
+      <Icon name="CheckSquare" size={18} color="#97e6ec" />
+      <span className="ds-label-md" style={{ color: "#97e6ec" }}>
+        {count} dipilih
+      </span>
+      <div style={{ flex: 1 }} />
+      <span className="ds-body-md" style={{ color: "#97e6ec" }}>Tandai sebagai</span>
+      <select className="inline-select" defaultValue="selesai" style={{ width: 130 }}>
+        <option value="selesai">Selesai</option>
+        <option value="dilewati">Dilewati</option>
+        <option value="pending">Pending</option>
+      </select>
+      <button className="bulk-bar-apply">Terapkan</button>
+      <button className="bulk-bar-cancel">Batal</button>
+    </div>
+  );
+}
+
+function TouchpointPill({ kind }) {
+  const t = TOUCHPOINTS[kind];
+  return (
+    <span className="pill" style={{ background: t.bg, color: t.color, gap: 6 }}>
+      <Icon name={t.icon} size={12} color={t.color} />
+      <span>{t.short}</span>
+    </span>
+  );
+}
+
+function DaysLeftCell({ days }) {
+  let text, color, weight;
+  if (days < 0) {
+    text = "Terlambat " + Math.abs(days) + " hari";
+    color = "#ba1a1a";
+    weight = 600;
+  } else if (days === 0) {
+    text = "Hari ini";
+    color = "#6e3815";
+    weight = 600;
+  } else if (days <= 3) {
+    text = days + " hari lagi";
+    color = "#3f4949";
+    weight = 500;
+  } else {
+    text = days + " hari lagi";
+    color = "#6f797a";
+    weight = 400;
+  }
+  return (
+    <span className="mono" style={{ color, fontWeight: weight, fontSize: 13 }}>{text}</span>
+  );
+}
+
+function JourneyTable() {
+  const [rows, setRows] = useState(JOURNEY_ROWS);
+  const [openStatusId, setOpenStatusId] = useState(
+    JOURNEY_ROWS.find((r) => r.statusOpen)?.id ?? null
+  );
+
+  const toggleSel = (id) => {
+    setRows((rs) => rs.map((r) => r.id === id ? { ...r, selected: !r.selected } : r));
+  };
+  const setStatus = (id, status) => {
+    setRows((rs) => rs.map((r) => r.id === id ? { ...r, status } : r));
+    setOpenStatusId(null);
+  };
+  const setNote = (id, note) => {
+    setRows((rs) => rs.map((r) => r.id === id ? { ...r, note } : r));
+  };
+
+  const allSelected = rows.every((r) => r.selected);
+  const someSelected = rows.some((r) => r.selected) && !allSelected;
+  const headerRef = useRef(null);
+  useEffect(() => {
+    if (headerRef.current) headerRef.current.indeterminate = someSelected;
+  }, [someSelected]);
+
+  return (
+    <div className="ds-card" style={{ marginTop: 0, padding: 0 }}>
+      <div className="table-scroll">
+        <table className="ds-table">
+          <thead>
+            <tr>
+              <th style={{ width: 44 }}>
+                <input
+                  ref={headerRef}
+                  type="checkbox"
+                  className="ds-checkbox"
+                  checked={allSelected}
+                  onChange={() => setRows((rs) => rs.map((r) => ({ ...r, selected: !allSelected })))}
+                />
+              </th>
+              <th style={{ width: 40 }}>No</th>
+              <th>Nama Pelanggan</th>
+              <th style={{ width: 90 }}>Platform</th>
+              <th>Produk</th>
+              <th style={{ width: 170 }}>Touchpoint</th>
+              <th style={{ width: 110 }}>Due Date</th>
+              <th style={{ width: 140 }}>Hari Tersisa</th>
+              <th style={{ width: 150 }}>Status</th>
+              <th style={{ width: 220 }}>Catatan</th>
+              <th style={{ width: 120 }}>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => {
+              const isDone    = r.status === "selesai";
+              const isSkipped = r.status === "dilewati";
+              const isMuted   = isDone || isSkipped;
+              const status    = JOURNEY_STATUS_BY_ID[r.status];
+
+              return (
+                <tr
+                  key={r.id}
+                  className={(r.selected ? "is-selected " : "") + (isMuted ? "is-muted " : "")}
+                >
+                  <td>
+                    <input
+                      type="checkbox"
+                      className="ds-checkbox"
+                      checked={!!r.selected}
+                      onChange={() => toggleSel(r.id)}
+                    />
+                  </td>
+                  <td className="mono" style={{ color: "#6f797a" }}>{i + 1}</td>
+                  <td>
+                    <div className="flex flex-col" style={{ lineHeight: 1.25 }}>
+                      <span style={{ color: isMuted ? "#3f4949" : "#181c1d", fontWeight: 500 }}>{r.name}</span>
+                      <span className="ds-body-sm" style={{ color: "#6f797a" }}>{r.masked}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span className={"platform-badge " + r.platform}>{r.platform === "shopee" ? "S" : "T"}</span>
+                  </td>
+                  <td>
+                    <span className="truncate-product" title={r.product} style={{ color: isMuted ? "#3f4949" : "#181c1d" }}>
+                      {r.product}
+                    </span>
+                  </td>
+                  <td><TouchpointPill kind={r.touchpoint} /></td>
+                  <td className="mono" style={{ color: "#3f4949", fontSize: 13 }}>{r.due}</td>
+                  <td><DaysLeftCell days={r.daysLeft} /></td>
+                  <td style={{ position: "relative" }}>
+                    <div className="flex items-center">
+                      <StatusPill
+                        status={status}
+                        onOpen={() => setOpenStatusId(openStatusId === r.id ? null : r.id)}
+                      />
+                      {r.justSaved && (
+                        <span className="saved-toast">
+                          <Icon name="Check" size={12} color="#15803d" />
+                          Tersimpan
+                        </span>
+                      )}
+                    </div>
+                    {openStatusId === r.id && (
+                      <StatusMenu
+                        options={JOURNEY_STATUSES}
+                        selectedId={r.status}
+                        onSelect={(id) => setStatus(r.id, id)}
+                        style={{ top: 46, left: 12 }}
+                      />
+                    )}
+                  </td>
+                  <td>
+                    <input
+                      className="note-input"
+                      placeholder="Tambah catatan..."
+                      value={r.note || ""}
+                      onChange={(e) => setNote(r.id, e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <ChatButton platform={r.platform} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function JourneyView() {
+  const selectedCount = JOURNEY_ROWS.filter((r) => r.selected).length;
+  return (
+    <div>
+      <JourneyFilters />
+      <BulkActionBar count={selectedCount} />
+      <JourneyTable />
+      <Pagination from={1} to={15} total={127} unit="tugas pending" pageCount={9} current={1} />
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// TAB 2 — Segmen Pelanggan
+// ════════════════════════════════════════════════════════════════════════
+
+function SegmentFilters() {
+  const [topOnly, setTopOnly] = useState(false);
+  return (
+    <div
+      className="ds-card flex items-center"
+      style={{ height: 56, padding: "0 16px", gap: 12, marginTop: 16 }}
+    >
+      <select className="ds-select" style={{ width: 140 }} defaultValue="all">
+        <option value="all">Semua Platform</option>
+        <option>Shopee</option>
+        <option>TikTok Shop</option>
+      </select>
+      <select className="ds-select" style={{ width: 180 }} defaultValue="all">
+        <option value="all">Semua Segmen</option>
+        <option>Champion</option>
+        <option>Loyal</option>
+        <option>At Risk</option>
+        <option>Lost</option>
+      </select>
+      <button
+        type="button"
+        className={"top-toggle" + (topOnly ? " is-active" : "")}
+        onClick={() => setTopOnly((v) => !v)}
+      >
+        <span className="box" />
+        <span>Top Spender saja</span>
+      </button>
+      <select className="ds-select" style={{ width: 200 }} defaultValue="all">
+        <option value="all">Semua Last Contact</option>
+        <option>Belum pernah</option>
+        <option>&gt; 30 hari</option>
+        <option>&gt; 60 hari</option>
+      </select>
+      <div className="relative" style={{ flex: 1, minWidth: 200 }}>
+        <span className="absolute inset-y-0 left-0 flex items-center pointer-events-none"
+          style={{ paddingLeft: 12, color: "#6f797a" }}>
+          <Icon name="Search" size={16} />
+        </span>
+        <input className="ds-input-search" placeholder="Cari nama pelanggan..." />
+      </div>
+      <button className="ds-btn-primary">Terapkan</button>
+      <button className="ds-btn-link">Reset</button>
+    </div>
+  );
+}
+
+function RfmScore({ score }) {
+  const parts = score.split("-");
+  return (
+    <span className="mono" style={{ fontSize: 13, fontWeight: 600 }}>
+      {parts.map((d, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && <span style={{ color: "#bec8c9", margin: "0 2px" }}>-</span>}
+          <span style={{ color: RFM_DIGIT_COLOR[d] || "#3f4949" }}>{d}</span>
+        </React.Fragment>
+      ))}
+    </span>
+  );
+}
+
+function SegmentPill({ kind }) {
+  const s = SEGMENTS[kind];
+  return <span className="pill" style={{ background: s.bg, color: s.color }}>{s.label}</span>;
+}
+
+function SegmentTable() {
+  const [rows, setRows] = useState(SEGMENT_ROWS);
+  const [openStatusId, setOpenStatusId] = useState(null);
+
+  const setStatus = (id, status) => {
+    setRows((rs) => rs.map((r) => r.id === id ? { ...r, status } : r));
+    setOpenStatusId(null);
+  };
+  const setNote = (id, note) => {
+    setRows((rs) => rs.map((r) => r.id === id ? { ...r, note } : r));
+  };
+
+  return (
+    <div className="ds-card" style={{ marginTop: 0, padding: 0 }}>
+      <div className="table-scroll">
+        <table className="ds-table" style={{ minWidth: 1500 }}>
+          <thead>
+            <tr>
+              <th style={{ width: 40 }}>No</th>
+              <th>Nama Pelanggan</th>
+              <th style={{ width: 90 }}>Platform</th>
+              <th style={{ width: 110 }}>Segmen</th>
+              <th style={{ width: 80 }}>RFM</th>
+              <th style={{ width: 40, textAlign: "center" }}>
+                <Icon name="Gem" size={14} color="#3f4949" />
+              </th>
+              <th style={{ width: 90, textAlign: "right" }}>Total Order</th>
+              <th style={{ width: 140, textAlign: "right" }}>Total Spend</th>
+              <th style={{ width: 120 }}>Last Order</th>
+              <th style={{ width: 130 }}>Last Contact</th>
+              <th style={{ width: 170 }}>Status</th>
+              <th style={{ width: 220 }}>Catatan</th>
+              <th style={{ width: 120 }}>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => {
+              const isLost = r.segment === "lost";
+              const status = CONTACT_STATUS_BY_ID[r.status];
+              return (
+                <tr
+                  key={r.id}
+                  className={(isLost ? "is-muted " : "") + (r.highlight ? "is-highlighted " : "")}
+                >
+                  <td className="mono" style={{ color: "#6f797a" }}>{i + 1}</td>
+                  <td>
+                    <div className="flex flex-col" style={{ lineHeight: 1.25 }}>
+                      <span style={{ color: isLost ? "#3f4949" : "#181c1d", fontWeight: 500 }}>{r.name}</span>
+                      <span className="ds-body-sm" style={{ color: "#6f797a" }}>{r.masked}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span className={"platform-badge " + r.platform}>{r.platform === "shopee" ? "S" : "T"}</span>
+                  </td>
+                  <td><SegmentPill kind={r.segment} /></td>
+                  <td><RfmScore score={r.rfm} /></td>
+                  <td style={{ textAlign: "center" }}>
+                    {r.topSpender
+                      ? <Icon name="Gem" size={16} color="#f59e0b" />
+                      : <span style={{ color: "#bec8c9" }}>—</span>}
+                  </td>
+                  <td className="mono" style={{ textAlign: "right", color: "#181c1d", fontWeight: 500 }}>{r.orders}</td>
+                  <td className="mono" style={{ textAlign: "right", color: "#181c1d", fontWeight: 500 }}>{r.spend}</td>
+                  <td className="mono" style={{ color: "#3f4949", fontSize: 13 }}>{r.lastOrder}</td>
+                  <td>
+                    {r.lastContact
+                      ? <span className="mono" style={{ color: "#3f4949", fontSize: 13 }}>{r.lastContact}</span>
+                      : <span className="ds-body-sm" style={{ color: "#6f797a", fontStyle: "italic" }}>Belum pernah</span>
+                    }
+                  </td>
+                  <td style={{ position: "relative" }}>
+                    <StatusPill
+                      status={status}
+                      hover={r.statusHover}
+                      onOpen={() => setOpenStatusId(openStatusId === r.id ? null : r.id)}
+                    />
+                    {openStatusId === r.id && (
+                      <StatusMenu
+                        options={CONTACT_STATUSES}
+                        selectedId={r.status}
+                        onSelect={(id) => setStatus(r.id, id)}
+                        style={{ top: 46, left: 12 }}
+                      />
+                    )}
+                  </td>
+                  <td>
+                    <input
+                      className="note-input"
+                      placeholder="Tambah catatan..."
+                      value={r.note || ""}
+                      onChange={(e) => setNote(r.id, e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <ChatButton platform={r.platform} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function SegmentView() {
+  return (
+    <div>
+      <SegmentFilters />
+      <div style={{ height: 8 }} />
+      <SegmentTable />
+      <Pagination from={1} to={12} total={43} unit="pelanggan aktif" pageCount={4} current={1} />
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// PAGE
+// ════════════════════════════════════════════════════════════════════════
+function PageHeader() {
+  return (
+    <div className="flex items-start justify-between" style={{ gap: 16 }}>
+      <div>
+        <h1 className="ds-h1" style={{ color: "#181c1d" }}>Follow Up Pelanggan</h1>
+        <p className="ds-body-md" style={{ color: "#3f4949", marginTop: 4 }}>
+          Kelola tindak lanjut berdasarkan pengiriman dan segmen pelanggan
+        </p>
+      </div>
+      <button
+        type="button"
+        title="Export data yang sedang ditampilkan ke file Excel"
+        className="flex items-center"
+        style={{
+          height: 36, padding: "0 16px",
+          background: "#ffffff",
+          border: "1px solid #bec8c9",
+          borderRadius: 2,
+          color: "#181c1d",
+          fontSize: 14, fontWeight: 500,
+          gap: 8, cursor: "pointer",
+          transition: "background 120ms, border-color 120ms",
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.background = "#f1f4f4"; e.currentTarget.style.borderColor = "#6f797a"; }}
+        onMouseLeave={(e) => { e.currentTarget.style.background = "#ffffff"; e.currentTarget.style.borderColor = "#bec8c9"; }}
+      >
+        <Icon name="Download" size={16} color="#3f4949" />
+        <span>Export .xlsx</span>
+      </button>
+    </div>
+  );
+}
+
+function App() {
+  const [tab, setTab] = useState("journey");
+
+  return (
+    <div>
+      <Sidebar active="Follow-Up" />
+      <TopHeader />
+      <main style={{ marginLeft: 256, paddingTop: 64 }}>
+        <div style={{ padding: 24 }}>
+          <PageHeader />
+          <div style={{ marginTop: 16 }}>
+            <TabBar active={tab} onChange={setTab} />
+          </div>
+          <div style={{ marginTop: 16 }}>
+            {tab === "journey" ? <JourneyView /> : <SegmentView />}
+          </div>
+
+          {/* Design-review specimen — render the OTHER tab below so the
+              full spec can be reviewed in one go without tab clicks. */}
+          <div className="spec-banner">
+            <span className="dot" />
+            <span style={{ textTransform: "uppercase", letterSpacing: "0.08em" }}>
+              {tab === "journey"
+                ? "Tab 2 — Segmen Pelanggan (design specimen)"
+                : "Tab 1 — Perjalanan Pesanan (design specimen)"}
+            </span>
+            <span style={{ color: "#85d3da", marginLeft: "auto" }}>
+              switch via tab bar above
+            </span>
+          </div>
+          <div>
+            <TabBar
+              active={tab === "journey" ? "segment" : "journey"}
+              onChange={(id) => setTab(id)}
+            />
+          </div>
+          <div style={{ marginTop: 16 }}>
+            {tab === "journey" ? <SegmentView /> : <JourneyView />}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

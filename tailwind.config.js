@@ -1,0 +1,88 @@
+import defaultTheme from 'tailwindcss/defaultTheme';
+import forms from '@tailwindcss/forms';
+
+/** @type {import('tailwindcss').Config} */
+export default {
+    content: [
+        './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
+        './storage/framework/views/*.php',
+        './resources/views/**/*.blade.php',
+        './resources/js/**/*.js',
+    ],
+
+    theme: {
+        extend: {
+            fontFamily: {
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+                mono: ['JetBrains Mono', ...defaultTheme.fontFamily.mono],
+            },
+            colors: {
+                'primary':                   '#004f54',
+                'on-primary':                '#ffffff',
+                'primary-container':         '#01696f',
+                'on-primary-container':      '#97e6ec',
+                'secondary':                 '#555f70',
+                'on-secondary':              '#ffffff',
+                'secondary-container':       '#d6e0f4',
+                'on-secondary-container':    '#596374',
+                'tertiary':                  '#6e3815',
+                'on-tertiary':               '#ffffff',
+                'tertiary-container':        '#8b4f2a',
+                'on-tertiary-container':     '#ffceb5',
+                'error':                     '#ba1a1a',
+                'on-error':                  '#ffffff',
+                'error-container':           '#ffdad6',
+                'on-error-container':        '#93000a',
+                'background':                '#f7fafa',
+                'on-background':             '#181c1d',
+                'surface':                   '#f7fafa',
+                'on-surface':                '#181c1d',
+                'surface-variant':           '#e0e3e3',
+                'on-surface-variant':        '#3f4949',
+                'surface-container-lowest':  '#ffffff',
+                'surface-container-low':     '#f1f4f4',
+                'surface-container':         '#ebeeee',
+                'surface-container-high':    '#e6e9e9',
+                'surface-container-highest': '#e0e3e3',
+                'surface-bright':            '#f7fafa',
+                'outline':                   '#6f797a',
+                'outline-variant':           '#bec8c9',
+                'inverse-surface':           '#2d3131',
+                'inverse-on-surface':        '#eef1f1',
+                'inverse-primary':           '#85d3da',
+                'semantic-up':               '#05b169',
+                'semantic-down':             '#cf202f',
+                'shopee':                    '#EE4D2D',
+                'tiktok':                    '#000000',
+            },
+            borderRadius: {
+                DEFAULT: '2px',
+                'sm':    '2px',
+                'md':    '2px',
+                'lg':    '4px',
+                'xl':    '8px',
+                'full':  '12px',
+                '2xl':   '12px',
+            },
+            spacing: {
+                'xs': '4px',
+                'sm': '8px',
+                'md': '16px',
+                'lg': '24px',
+                'xl': '32px',
+            },
+            fontSize: {
+                'display': ['30px', { fontWeight: '700', letterSpacing: '-0.02em', lineHeight: '1.15' }],
+                'h1':      ['24px', { fontWeight: '600', letterSpacing: '-0.01em', lineHeight: '1.25' }],
+                'h2':      ['20px', { fontWeight: '600', lineHeight: '1.3' }],
+                'body-lg': ['16px', { fontWeight: '400', lineHeight: '1.5' }],
+                'body-md': ['14px', { fontWeight: '400', lineHeight: '1.5' }],
+                'body-sm': ['12px', { fontWeight: '400', lineHeight: '1.5' }],
+                'label-md':['14px', { fontWeight: '500', lineHeight: '1.4' }],
+                'label-sm':['12px', { fontWeight: '600', lineHeight: '1.4', letterSpacing: '0.02em' }],
+            },
+        },
+    },
+
+    plugins: [forms],
+};

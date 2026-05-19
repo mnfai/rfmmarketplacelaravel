@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MarketPulse CRM — Import Data</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  html, body, #root { height: 100%; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f7fafa; color: #181c1d; }
+
+  .ds-h1         { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .ds-h2         { font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .ds-body-md    { font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .ds-body-sm    { font-size: 12px; font-weight: 400; line-height: 1.5; }
+  .ds-label-md   { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .ds-label-sm   { font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; }
+
+  .ds-card { background: #ffffff; border: 1px solid #bec8c9; border-radius: 2px; }
+
+  .top-search {
+    height: 40px; background: #ebeeee; border: 0; border-radius: 2px;
+    padding: 0 12px 0 40px; font-size: 14px; color: #181c1d; width: 100%; outline: none;
+  }
+  .top-search::placeholder { color: #6f797a; }
+  .top-search:focus { box-shadow: inset 0 0 0 2px #004f54; background: #ffffff; }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 2px; color: #3f4949; cursor: pointer; transition: background 120ms;
+  }
+  .icon-btn:hover { background: #f1f4f4; }
+
+  .nav-item {
+    height: 48px; display: flex; align-items: center; gap: 12px;
+    padding: 0 16px; color: #181c1d; font-size: 14px; font-weight: 500;
+    cursor: pointer; border-left: 4px solid transparent; padding-left: 12px;
+    transition: background 120ms;
+  }
+  .nav-item:hover { background: #f1f4f4; }
+  .nav-item.active { background: #f1f4f4; color: #01696f; border-left-color: #01696f; }
+
+  /* Platform badges */
+  .platform-badge {
+    border-radius: 2px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #ffffff; font-weight: 700; line-height: 1;
+  }
+  .platform-badge.shopee { background: #EE4D2D; }
+  .platform-badge.tiktok { background: #000000; }
+  .badge-32 { width: 32px; height: 32px; font-size: 16px; }
+
+  /* Drop zone */
+  .dropzone {
+    height: 160px;
+    border: 2px dashed #bec8c9;
+    border-radius: 2px;
+    background: #ebeeee;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 120ms, background 120ms;
+    padding: 16px;
+  }
+  .dropzone:hover { border-color: #004f54; background: #f1f4f4; }
+  .dropzone.is-error {
+    border-color: #ba1a1a;
+    border-style: dashed;
+    background: #fff5f4;
+    cursor: default;
+  }
+  .dropzone.is-busy {
+    border-style: dashed;
+    border-color: #6f797a;
+    background: #f1f4f4;
+    cursor: default;
+  }
+  .dropzone.is-busy:hover, .dropzone.is-error:hover {
+    border-color: inherit; background: inherit;
+  }
+
+  .progress-track {
+    width: 100%; max-width: 320px;
+    height: 4px; background: #f1f4f4; border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%; background: #004f54;
+    transition: width 200ms ease;
+  }
+
+  @keyframes ds-spin { to { transform: rotate(360deg); } }
+  .ds-spin { animation: ds-spin 0.9s linear infinite; }
+
+  /* Stat tile */
+  .stat-tile {
+    background: #ffffff; border: 1px solid #bec8c9; border-radius: 2px;
+    padding: 16px;
+  }
+
+  /* Error detail mini table */
+  .err-table { width: 100%; border-collapse: collapse; }
+  .err-table thead th {
+    text-align: left;
+    padding: 8px 16px;
+    background: #f1f4f4;
+    font-size: 12px; font-weight: 600; color: #3f4949;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .err-table tbody td {
+    padding: 12px 16px;
+    border-top: 1px solid #bec8c9;
+    font-size: 14px; color: #181c1d;
+    vertical-align: middle;
+  }
+  .order-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #3f4949; }
+
+  /* Demo switcher */
+  .seg-btn {
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #3f4949;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: #ffffff;
+    color: #004f54;
+    border-color: #bec8c9;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useEffect, useRef, useState } = React;
+
+// ── Lucide wrapper ───────────────────────────────────────────────────────
+const Icon = ({ name, size = 20, color = "currentColor", strokeWidth = 2, className = "" }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !window.lucide || !window.lucide.icons[name]) return;
+    ref.current.innerHTML = "";
+    const svg = window.lucide.createElement(window.lucide.icons[name]);
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.setAttribute("stroke", color);
+    svg.setAttribute("stroke-width", strokeWidth);
+    ref.current.appendChild(svg);
+  }, [name, size, color, strokeWidth]);
+  return <span ref={ref} className={"inline-flex shrink-0 " + className} style={{ width: size, height: size, color }} />;
+};
+
+// ── Sidebar ──────────────────────────────────────────────────────────────
+function Sidebar({ active = "Import" }) {
+  const items = [
+    { id: "Dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+    { id: "Pelanggan", label: "Pelanggan", icon: "Users" },
+    { id: "Analisis Produk", label: "Analisis Produk", icon: "BarChart2" },
+    { id: "Import",    label: "Import",    icon: "Upload" },
+    { id: "Follow-Up", label: "Follow-Up", icon: "MessageCircle" },
+    { id: "Pengaturan",label: "Pengaturan",icon: "Settings" },
+  ];
+  return (
+    <aside
+      className="fixed top-0 left-0 h-screen flex flex-col"
+      style={{ width: 256, background: "#ffffff", borderRight: "1px solid #bec8c9", zIndex: 20 }}
+    >
+      <div
+        className="flex items-center"
+        style={{ gap: 12, padding: "0 16px", borderBottom: "1px solid #bec8c9", height: 64 }}
+      >
+        <div
+          className="flex items-center justify-center shrink-0"
+          style={{ width: 40, height: 40, background: "#004f54", borderRadius: 4 }}
+        >
+          <span style={{ color: "#ffffff", fontWeight: 700, fontSize: 22, lineHeight: 1, letterSpacing: "-0.02em" }}>M</span>
+        </div>
+        <div className="flex flex-col" style={{ lineHeight: 1.15 }}>
+          <span className="ds-h2" style={{ color: "#181c1d" }}>MarketPulse</span>
+          <span className="ds-body-sm" style={{ color: "#3f4949" }}>CRM Management</span>
+        </div>
+      </div>
+
+      <nav className="flex flex-col" style={{ paddingTop: 8 }}>
+        {items.map((it) => {
+          const isActive = it.id === active;
+          return (
+            <div key={it.id} className={"nav-item" + (isActive ? " active" : "")}>
+              <Icon name={it.icon} size={20} color={isActive ? "#01696f" : "#3f4949"} />
+              <span>{it.label}</span>
+            </div>
+          );
+        })}
+      </nav>
+
+      <div style={{ flex: 1 }} />
+
+      <div style={{ padding: 16, borderTop: "1px solid #bec8c9" }}>
+        <p className="ds-body-sm" style={{ color: "#3f4949" }}>v1.0 · Sinergi Group</p>
+      </div>
+    </aside>
+  );
+}
+
+// ── Top header ───────────────────────────────────────────────────────────
+function TopHeader() {
+  return (
+    <header
+      className="fixed top-0 flex items-center"
+      style={{
+        left: 256, right: 0, height: 64,
+        background: "#ffffff", borderBottom: "1px solid #bec8c9",
+        padding: "0 24px", zIndex: 10, gap: 16,
+      }}
+    >
+      <div className="relative" style={{ width: 320 }}>
+        <span
+          className="absolute inset-y-0 left-0 flex items-center pointer-events-none"
+          style={{ paddingLeft: 12, color: "#6f797a" }}
+        >
+          <Icon name="Search" size={18} />
+        </span>
+        <input type="text" placeholder="Cari pelanggan, pesanan..." className="top-search" />
+      </div>
+      <div style={{ flex: 1 }} />
+      <button className="icon-btn" aria-label="Notifikasi"><Icon name="Bell" size={20} /></button>
+      <button className="icon-btn" aria-label="Pengaturan"><Icon name="Settings" size={20} /></button>
+      <button className="icon-btn" aria-label="Bantuan"><Icon name="HelpCircle" size={20} /></button>
+      <div
+        className="flex items-center justify-center"
+        style={{ width: 40, height: 40, borderRadius: 12, background: "#97e6ec", color: "#01696f", fontWeight: 600, fontSize: 14, marginLeft: 4 }}
+        title="Fitri Amelia"
+      >
+        FA
+      </div>
+    </header>
+  );
+}
+
+// ── Drop zone (state-aware) ──────────────────────────────────────────────
+// state: "idle" | "uploading" | "processing" | "error" | "done"
+function DropZone({ state }) {
+  if (state === "uploading") {
+    return (
+      <div className="dropzone is-busy">
+        <p className="ds-body-md" style={{ color: "#181c1d", marginBottom: 12 }}>
+          Mengupload... <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>64%</span>
+        </p>
+        <div className="progress-track">
+          <div className="progress-bar" style={{ width: "64%" }} />
+        </div>
+        <p className="ds-body-sm" style={{ color: "#3f4949", marginTop: 12 }}>
+          shopee_orders_mei_2026.xlsx
+        </p>
+      </div>
+    );
+  }
+
+  if (state === "processing") {
+    return (
+      <div className="dropzone is-busy">
+        <span className="ds-spin inline-flex" style={{ color: "#004f54" }}>
+          <Icon name="Loader2" size={32} color="#004f54" />
+        </span>
+        <p className="ds-body-md" style={{ color: "#181c1d", marginTop: 12 }}>
+          Memproses 1.247 baris...
+        </p>
+      </div>
+    );
+  }
+
+  if (state === "error") {
+    return (
+      <div className="dropzone is-error">
+        <Icon name="AlertCircle" size={32} color="#ba1a1a" />
+        <p className="ds-body-sm" style={{ color: "#ba1a1a", marginTop: 8, maxWidth: 320 }}>
+          File tidak valid. Pastikan format .xlsx dan maksimal 10MB.
+        </p>
+      </div>
+    );
+  }
+
+  // idle / done — both show the standard drop zone affordance
+  return (
+    <div className="dropzone" role="button" tabIndex={0}>
+      <Icon name="Upload" size={32} color="#3f4949" />
+      <div style={{ marginTop: 8 }}>
+        <p className="ds-label-md" style={{ color: "#181c1d" }}>Klik untuk pilih file</p>
+        <p className="ds-body-sm" style={{ color: "#3f4949", marginTop: 4 }}>atau seret ke sini</p>
+      </div>
+      <p className="ds-body-sm" style={{ color: "#3f4949", marginTop: 8 }}>Hanya .xlsx, maks 10MB</p>
+    </div>
+  );
+}
+
+// ── Upload card ──────────────────────────────────────────────────────────
+function UploadCard({ platform, name, lastImport, dropzoneState }) {
+  const badgeLetter = platform === "shopee" ? "S" : "T";
+  return (
+    <div className="ds-card" style={{ padding: 24, flex: 1 }}>
+      <div className="flex items-center" style={{ gap: 12 }}>
+        <span className={"platform-badge badge-32 " + platform}>{badgeLetter}</span>
+        <div className="flex flex-col" style={{ lineHeight: 1.25 }}>
+          <span className="ds-h2" style={{ color: "#181c1d" }}>{name}</span>
+          <span className="ds-body-sm" style={{ color: "#3f4949" }}>Format .xlsx dari Seller Center</span>
+        </div>
+      </div>
+
+      <div style={{ marginTop: 20 }}>
+        <DropZone state={dropzoneState} />
+      </div>
+
+      {lastImport && (
+        <p className="ds-body-sm flex items-center" style={{ color: "#3f4949", marginTop: 16, gap: 6 }}>
+          <Icon name="Clock" size={14} color="#6f797a" />
+          Terakhir di-import: {lastImport}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ── Stat tile ────────────────────────────────────────────────────────────
+function StatTile({ label, value, accent = false }) {
+  return (
+    <div className="stat-tile">
+      <span className="ds-label-sm" style={{ color: "#3f4949", textTransform: "uppercase" }}>{label}</span>
+      <div
+        className="ds-h1"
+        style={{
+          color: accent ? "#01696f" : "#181c1d",
+          marginTop: 8,
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {value}
+      </div>
+    </div>
+  );
+}
+
+// ── Error detail panel ───────────────────────────────────────────────────
+function ErrorDetail() {
+  const [open, setOpen] = useState(true);
+  const rows = [
+    { line: 47,  order: "SP-240518-3421", err: "Format harga tidak valid" },
+    { line: 152, order: "SP-240518-4002", err: "Tanggal tidak dapat di-parse" },
+  ];
+  return (
+    <div className="ds-card" style={{ marginTop: 16, overflow: "hidden" }}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex items-center w-full"
+        style={{
+          height: 48, padding: "0 16px",
+          background: "#ffffff", border: 0,
+          cursor: "pointer", color: "#181c1d", gap: 8,
+        }}
+      >
+        <Icon name="AlertCircle" size={18} color="#ba1a1a" />
+        <span className="ds-label-md" style={{ color: "#181c1d" }}>2 baris dengan error</span>
+        <div style={{ flex: 1 }} />
+        <span style={{ color: "#3f4949", transform: open ? "rotate(180deg)" : "none", transition: "transform 120ms" }}>
+          <Icon name="ChevronDown" size={18} />
+        </span>
+      </button>
+      {open && (
+        <div style={{ borderTop: "1px solid #bec8c9" }}>
+          <table className="err-table">
+            <thead>
+              <tr>
+                <th style={{ width: 100 }}>Baris</th>
+                <th style={{ width: 220 }}>Order Number</th>
+                <th>Error</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.line}>
+                  <td style={{ color: "#3f4949", fontVariantNumeric: "tabular-nums" }}>Baris {r.line}</td>
+                  <td><span className="order-mono">{r.order}</span></td>
+                  <td style={{ color: "#181c1d" }}>{r.err}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Import result ────────────────────────────────────────────────────────
+function ImportResult() {
+  return (
+    <div style={{ marginTop: 24 }}>
+      <div className="flex items-end justify-between" style={{ gap: 16, paddingBottom: 12, borderBottom: "1px solid #bec8c9" }}>
+        <h2 className="ds-h2" style={{ color: "#181c1d" }}>
+          Hasil Import Terakhir — <span style={{ color: "#01696f" }}>Shopee</span>
+        </h2>
+        <span className="ds-body-sm flex items-center" style={{ color: "#3f4949", gap: 6 }}>
+          <Icon name="CheckCircle2" size={14} color="#15803d" />
+          18 Mei 2026, 11:47
+        </span>
+      </div>
+
+      <div
+        className="grid"
+        style={{
+          gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+          gap: 12,
+          marginTop: 16,
+        }}
+      >
+        <StatTile label="TOTAL BARIS"          value="1.247" />
+        <StatTile label="BERHASIL DI-IMPORT"   value="1.183" accent />
+        <StatTile label="DUPLIKAT (DILEWATI)"  value="62" />
+        <StatTile label="PELANGGAN BARU"       value="187" accent />
+        <StatTile label="PELANGGAN DIPERBARUI" value="874" />
+      </div>
+
+      <ErrorDetail />
+    </div>
+  );
+}
+
+// ── Page header ──────────────────────────────────────────────────────────
+function PageHeader() {
+  return (
+    <div>
+      <h1 className="ds-h1" style={{ color: "#181c1d" }}>Import Data</h1>
+      <p className="ds-body-md" style={{ color: "#3f4949", marginTop: 4 }}>
+        Upload file ekspor dari Shopee Seller Center atau TikTok Shop Seller Center
+      </p>
+    </div>
+  );
+}
+
+// ── App ──────────────────────────────────────────────────────────────────
+function App() {
+  // Demo state controls the Shopee drop zone + result panel.
+  // idle | uploading | processing | error | done
+  const [demoState, setDemoState] = useState("done");
+
+  const showResult = demoState === "done";
+
+  return (
+    <div>
+      <Sidebar active="Import" />
+      <TopHeader />
+      <main style={{ marginLeft: 256, paddingTop: 64 }}>
+        <div style={{ padding: 24 }}>
+          {/* Demo state switcher */}
+          <div className="flex justify-end" style={{ marginBottom: 16 }}>
+            <div
+              role="tablist"
+              aria-label="Demo state"
+              className="inline-flex items-center"
+              style={{ background: "#ebeeee", border: "1px solid #bec8c9", borderRadius: 2, padding: 2, gap: 0 }}
+            >
+              {[
+                { id: "idle",       label: "Idle" },
+                { id: "uploading",  label: "Uploading" },
+                { id: "processing", label: "Processing" },
+                { id: "error",      label: "Error" },
+                { id: "done",       label: "Done" },
+              ].map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={"seg-btn" + (demoState === id ? " active" : "")}
+                  onClick={() => setDemoState(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <PageHeader />
+
+          {/* Upload cards */}
+          <div
+            className="flex"
+            style={{ gap: 16, marginTop: 16 }}
+          >
+            <UploadCard
+              platform="shopee"
+              name="Shopee"
+              lastImport="17 Mei 2026, 14:32 oleh admin"
+              dropzoneState={demoState}
+            />
+            <UploadCard
+              platform="tiktok"
+              name="TikTok Shop"
+              lastImport="16 Mei 2026, 09:15 oleh admin"
+              dropzoneState="idle"
+            />
+          </div>
+
+          {showResult && <ImportResult />}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
